@@ -3086,6 +3086,20 @@
         <input id="sens-slider" type="range" min="0.4" max="2.4" step="0.1" value="1.0" />
         <span id="sens-val">1.0x</span>
       </div>
+      <div class="slider-row" style="align-items:flex-start;">
+        <span style="padding-top:4px;white-space:nowrap;">背景音乐 BGM [B]</span>
+        <div id="bgm-pills" class="diff-pills" style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;flex:1;max-width:340px;">
+          <button type="button" class="diff-pill bgm-pill" data-bgm="lofi" style="padding:4px 6px;font-size:11px;">深夜 Lo-Fi</button>
+          <button type="button" class="diff-pill bgm-pill" data-bgm="piano" style="padding:4px 6px;font-size:11px;">治愈钢琴</button>
+          <button type="button" class="diff-pill bgm-pill" data-bgm="zen" style="padding:4px 6px;font-size:11px;">禅意古筝</button>
+          <button type="button" class="diff-pill bgm-pill" data-bgm="bossa" style="padding:4px 6px;font-size:11px;">慵懒波萨</button>
+          <button type="button" class="diff-pill bgm-pill" data-bgm="musicbox" style="padding:4px 6px;font-size:11px;">温柔八音盒</button>
+          <button type="button" class="diff-pill bgm-pill" data-bgm="ocean" style="padding:4px 6px;font-size:11px;">深海冥想</button>
+          <button type="button" class="diff-pill bgm-pill" data-bgm="guitar" style="padding:4px 6px;font-size:11px;">木吉他</button>
+          <button type="button" class="diff-pill bgm-pill" data-bgm="retro" style="padding:4px 6px;font-size:11px;">轻快街机</button>
+          <button type="button" class="diff-pill bgm-pill" data-bgm="off" style="padding:4px 6px;font-size:11px;">关闭静音</button>
+        </div>
+      </div>
       <div class="diff-row">
         <span class="diff-label">终极技能 ULTIMATE [X]</span>
         <div class="diff-pills">
@@ -6467,19 +6481,374 @@ class AudioEngine {
   }
 
   startAmbient() {
-    if (this.ambientStarted || !this.ctx || !this.noiseBuf) return;
+    if (this.ambientStarted || !this.ctx) return;
     this.ambientStarted = true;
-    const src = this.ctx.createBufferSource();
-    src.buffer = this.noiseBuf;
-    src.loop = true;
-    const filt = this.ctx.createBiquadFilter();
-    filt.type = 'bandpass';
-    filt.frequency.value = 185;
-    filt.Q.value = 1.6;
+    const saved = (() => { try { return localStorage.getItem('neon_fps_bgm_mode'); } catch { return null; } })();
+    const validModes = ['lofi', 'piano', 'zen', 'bossa', 'musicbox', 'ocean', 'guitar', 'retro', 'off'];
+    const migrated = saved === 'rain' ? 'ocean' : saved;
+    this.bgmMode = validModes.includes(migrated) ? migrated : 'lofi';
+    this.bgmEnabled = this.bgmMode !== 'off';
+    this.bgmTheme = this.bgmTheme || 'minecraft';
+    this.bgmStep = 0;
+    this.bgmTimer = null;
+    this.ambientActive = false;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 2050;
+    filter.Q.value = 0.5;
     const gain = this.ctx.createGain();
-    gain.gain.value = 0.022;
-    src.connect(filt).connect(gain).connect(this.master);
-    src.start();
+    gain.gain.value = 0;
+    filter.connect(gain).connect(this.master);
+    const echo = this.ctx.createDelay(1.0);
+    echo.delayTime.value = 0.3;
+    const echoLp = this.ctx.createBiquadFilter();
+    echoLp.type = 'lowpass';
+    echoLp.frequency.value = 1600;
+    const echoFb = this.ctx.createGain();
+    echoFb.gain.value = 0.3;
+    const echoWet = this.ctx.createGain();
+    echoWet.gain.value = 0.24;
+    filter.connect(echo);
+    echo.connect(echoLp).connect(echoFb).connect(echo);
+    echoLp.connect(echoWet).connect(gain);
+    this.bgmFilter = filter;
+    this.bgmGain = gain;
+    this.bgmNextTime = 0;
+  }
+
+  getBgmMode() {
+    if (!this.bgmMode) {
+      const saved = (() => { try { return localStorage.getItem('neon_fps_bgm_mode'); } catch { return null; } })();
+      const valid = ['lofi', 'piano', 'zen', 'bossa', 'musicbox', 'ocean', 'guitar', 'retro', 'off'];
+      const migrated = saved === 'rain' ? 'ocean' : saved;
+      this.bgmMode = valid.includes(migrated) ? migrated : 'lofi';
+      this.bgmEnabled = this.bgmMode !== 'off';
+    }
+    return this.bgmMode;
+  }
+
+  setTheme(themeId) {
+    this.bgmTheme = themeId || 'minecraft';
+  }
+
+  setBgmMode(mode, preview = false) {
+    const valid = ['lofi', 'piano', 'zen', 'bossa', 'musicbox', 'ocean', 'guitar', 'retro', 'off'];
+    const next = valid.includes(mode) ? mode : 'lofi';
+    this.bgmMode = next;
+    this.bgmEnabled = next !== 'off';
+    this.bgmStep = 0;
+    try { localStorage.setItem('neon_fps_bgm_mode', next); } catch {}
+    if (this.bgmTimer) {
+      clearTimeout(this.bgmTimer);
+      this.bgmTimer = null;
+    }
+    if (!this.bgmEnabled) {
+      if (this.ctx && this.bgmGain) {
+        const t = this.ctx.currentTime;
+        this.bgmGain.gain.cancelScheduledValues(t);
+        this.bgmGain.gain.setTargetAtTime(0, t, 0.04);
+      }
+      return next;
+    }
+    if (this.ambientActive || preview) {
+      this.ensure();
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        const t = this.ctx.currentTime;
+        if (this.bgmGain) {
+          this.bgmGain.gain.cancelScheduledValues(t);
+          this.bgmGain.gain.setTargetAtTime(0.38, t, 0.06);
+        }
+        if (this.ambientActive) {
+          this.restartBgm(0);
+        } else if (preview) {
+          this.playPreviewSnippet(next);
+        }
+      }
+    }
+    return next;
+  }
+
+  cycleBgmMode() {
+    const order = ['lofi', 'piano', 'zen', 'bossa', 'musicbox', 'ocean', 'guitar', 'retro', 'off'];
+    const cur = this.getBgmMode();
+    const next = order[(order.indexOf(cur) + 1) % order.length];
+    return this.setBgmMode(next, !this.ambientActive);
+  }
+
+  playPreviewSnippet(mode) {
+    if (!this.ctx || !this.bgmFilter) return;
+    const now = this.ctx.currentTime + 0.02;
+    if (mode === 'lofi') {
+      [146.83, 220.0, 261.63, 329.63].forEach((f, i) => this.playBgmTone(f, now + i * 0.06, 1.3, 0.055, 'rhodes'));
+    } else if (mode === 'piano') {
+      [261.63, 329.63, 392.0, 493.88].forEach((f, i) => this.playBgmTone(f, now + i * 0.14, 1.5, 0.06, 'piano'));
+    } else if (mode === 'zen') {
+      [293.66, 329.63, 440.0, 587.33].forEach((f, i) => this.playBgmTone(f, now + i * 0.16, 1.4, 0.06, 'koto'));
+    } else if (mode === 'bossa') {
+      [130.81, 246.94, 329.63, 392.0].forEach((f, i) => this.playBgmTone(f, now + i * 0.09, 1.1, 0.052, 'guitar'));
+    } else if (mode === 'musicbox') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.playBgmTone(f, now + i * 0.15, 1.4, 0.042, 'bell'));
+    } else if (mode === 'ocean') {
+      [174.61, 261.63, 329.63].forEach((f, i) => this.playBgmTone(f, now + i * 0.12, 2.2, 0.048, 'pad'));
+    } else if (mode === 'guitar') {
+      [196.0, 246.94, 293.66, 392.0].forEach((f, i) => this.playBgmTone(f, now + i * 0.12, 1.25, 0.058, 'guitar'));
+    } else if (mode === 'retro') {
+      [261.63, 329.63, 392.0, 523.25].forEach((f, i) => this.playBgmTone(f, now + i * 0.11, 0.24, 0.046, 'chip'));
+    }
+  }
+
+  playBgmTone(freq, startTime, duration, peakGain, voice) {
+    if (!this.ctx || !this.bgmFilter) return;
+    const osc = this.ctx.createOscillator();
+    const env = this.ctx.createGain();
+    if (voice === 'rhodes') {
+      osc.type = 'sine';
+      const over = this.ctx.createOscillator();
+      const og = this.ctx.createGain();
+      over.type = 'triangle';
+      over.frequency.setValueAtTime(freq * 2, startTime);
+      og.gain.setValueAtTime(0.16, startTime);
+      og.gain.exponentialRampToValueAtTime(0.01, startTime + Math.min(0.4, duration));
+      over.connect(og).connect(env);
+      over.start(startTime);
+      over.stop(startTime + duration + 0.05);
+    } else if (voice === 'pad') {
+      osc.type = 'sine';
+      const det = this.ctx.createOscillator();
+      const dg = this.ctx.createGain();
+      det.type = 'triangle';
+      det.frequency.setValueAtTime(freq * 1.0035, startTime);
+      dg.gain.value = 0.32;
+      det.connect(dg).connect(env);
+      det.start(startTime);
+      det.stop(startTime + duration + 0.08);
+    } else if (voice === 'bell') {
+      osc.type = 'sine';
+      const h = this.ctx.createOscillator();
+      const hg = this.ctx.createGain();
+      h.type = 'sine';
+      h.frequency.setValueAtTime(freq * 2, startTime);
+      hg.gain.setValueAtTime(0.14, startTime);
+      hg.gain.exponentialRampToValueAtTime(0.001, startTime + Math.min(0.55, duration));
+      h.connect(hg).connect(env);
+      h.start(startTime);
+      h.stop(startTime + duration + 0.05);
+    } else if (voice === 'guitar') {
+      osc.type = 'triangle';
+      const h = this.ctx.createOscillator();
+      const hg = this.ctx.createGain();
+      h.type = 'sine';
+      h.frequency.setValueAtTime(freq * 2, startTime);
+      hg.gain.setValueAtTime(0.15, startTime);
+      hg.gain.exponentialRampToValueAtTime(0.002, startTime + Math.min(0.35, duration));
+      h.connect(hg).connect(env);
+      h.start(startTime);
+      h.stop(startTime + duration + 0.05);
+    } else if (voice === 'piano' || voice === 'koto') {
+      osc.type = 'triangle';
+    } else if (voice === 'chip') {
+      osc.type = 'square';
+    } else {
+      osc.type = 'sine';
+    }
+    osc.frequency.setValueAtTime(freq, startTime);
+    const atk = voice === 'pad' ? 0.85 : voice === 'chip' ? 0.008 : voice === 'koto' || voice === 'bell' || voice === 'guitar' ? 0.012 : voice === 'bass' ? 0.02 : 0.035;
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(peakGain, startTime + atk);
+    env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    osc.connect(env).connect(this.bgmFilter);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.06);
+  }
+
+  playSoftBeat(startTime, isKick) {
+    if (!this.ctx || !this.bgmGain) return;
+    if (isKick) {
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(88, startTime);
+      o.frequency.exponentialRampToValueAtTime(42, startTime + 0.11);
+      g.gain.setValueAtTime(0.085, startTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.14);
+      o.connect(g).connect(this.bgmGain);
+      o.start(startTime);
+      o.stop(startTime + 0.16);
+    } else {
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(520, startTime);
+      o.frequency.exponentialRampToValueAtTime(240, startTime + 0.04);
+      g.gain.setValueAtTime(0.026, startTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.05);
+      o.connect(g).connect(this.bgmGain);
+      o.start(startTime);
+      o.stop(startTime + 0.06);
+    }
+  }
+
+  bgmTick() {
+    this.bgmTimer = null;
+    if (!this.ambientActive || !this.bgmEnabled || !this.ctx || this.ctx.state !== 'running') return;
+    const cur = this.ctx.currentTime;
+    if (this.bgmNextTime < cur) this.bgmNextTime = cur + 0.05;
+    while (this.bgmNextTime < cur + 0.32) {
+      this.bgmNextTime += this.scheduleBgmStep(this.bgmNextTime);
+    }
+    this.bgmTimer = setTimeout(() => this.bgmTick(), 120);
+  }
+
+  restartBgm(delayMs) {
+    if (this.bgmTimer) clearTimeout(this.bgmTimer);
+    this.bgmNextTime = 0;
+    this.bgmTimer = setTimeout(() => this.bgmTick(), delayMs);
+  }
+
+  scheduleBgmStep(now) {
+    const mode = this.getBgmMode();
+    const step = this.bgmStep++;
+    let delayMs = 780;
+
+    if (mode === 'lofi') {
+      const bar = Math.floor(step / 4) % 4;
+      const beat = step % 4;
+      const chords = [
+        [146.83, 220.0, 261.63, 329.63],
+        [196.0, 246.94, 293.66, 349.23],
+        [130.81, 196.0, 246.94, 329.63],
+        [110.0, 196.0, 246.94, 293.66],
+      ];
+      const ch = chords[bar];
+      if (beat === 0) {
+        this.playBgmTone(ch[0] * 0.5, now, 1.5, 0.085, 'bass');
+        ch.forEach((f, i) => this.playBgmTone(f, now + i * 0.035, 2.3, 0.046, 'rhodes'));
+        this.playSoftBeat(now, true);
+      } else if (beat === 1) {
+        this.playSoftBeat(now, false);
+      } else if (beat === 2) {
+        this.playSoftBeat(now, true);
+        if (bar % 2 === 0) this.playBgmTone(ch[3] * 1.5, now + 0.18, 0.9, 0.03, 'rhodes');
+      } else {
+        this.playSoftBeat(now, false);
+        this.playBgmTone(ch[2], now + 0.16, 0.85, 0.028, 'rhodes');
+      }
+      delayMs = 780;
+    } else if (mode === 'piano') {
+      const chords = [
+        [174.61, 220.0, 261.63, 329.63, 392.0],
+        [130.81, 196.0, 246.94, 329.63, 392.0],
+        [110.0, 164.81, 220.0, 261.63, 329.63],
+        [196.0, 246.94, 293.66, 392.0, 440.0],
+      ];
+      const bar = Math.floor(step / 6) % 4;
+      const pos = step % 6;
+      const ch = chords[bar];
+      if (pos === 0) this.playBgmTone(ch[0], now, 3.2, 0.072, 'bass');
+      const idx = [1, 2, 3, 4, 3, 2][pos];
+      this.playBgmTone(ch[idx], now, 2.2, 0.056, 'piano');
+      if (pos === 2 && bar % 2 === 1) this.playBgmTone(ch[4] * 1.5, now + 0.08, 2.4, 0.034, 'piano');
+      delayMs = 540;
+    } else if (mode === 'zen') {
+      const scale = [293.66, 329.63, 349.23, 440.0, 466.16, 587.33, 659.25, 880.0];
+      const pat = [0, 3, 5, 4, 3, 1, 5, 7];
+      const note = scale[pat[step % pat.length]];
+      this.playBgmTone(note, now, 2.2, 0.054, 'koto');
+      if (step % 4 === 0) this.playBgmTone(scale[0] * 0.5, now, 3.5, 0.058, 'bass');
+      if (step % 5 === 2) this.playBgmTone(scale[7], now + 0.25, 2.6, 0.026, 'bell');
+      delayMs = 680 + (step % 3) * 180;
+    } else if (mode === 'bossa') {
+      const chords = [
+        [130.81, 246.94, 329.63, 392.0],
+        [110.0, 220.0, 261.63, 329.63],
+        [146.83, 220.0, 261.63, 349.23],
+        [196.0, 246.94, 293.66, 329.63],
+      ];
+      const bar = Math.floor(step / 8) % 4;
+      const b = step % 8;
+      const ch = chords[bar];
+      if (b === 0 || b === 3 || b === 6) {
+        this.playBgmTone(ch[0] * (b === 3 ? 1.5 : 1), now, 0.72, 0.072, 'bass');
+      }
+      if (b === 0 || b === 3 || b === 4 || b === 7) {
+        ch.slice(1).forEach((f, i) => this.playBgmTone(f, now + i * 0.018, 0.65, 0.036, 'guitar'));
+      }
+      if (b === 2 || b === 5) this.playSoftBeat(now, false);
+      delayMs = 260;
+    } else if (mode === 'musicbox') {
+      const waltz = [
+        [261.63, 523.25, 659.25], [261.63, 783.99, 659.25],
+        [220.0, 523.25, 659.25], [220.0, 880.0, 659.25],
+        [174.61, 440.0, 523.25], [174.61, 698.46, 523.25],
+        [196.0, 493.88, 587.33], [196.0, 783.99, 587.33],
+      ];
+      const bar = Math.floor(step / 3) % waltz.length;
+      const beat = step % 3;
+      const note = waltz[bar][beat];
+      this.playBgmTone(note, now, beat === 0 ? 1.8 : 1.4, beat === 0 ? 0.048 : 0.038, 'bell');
+      delayMs = 460;
+    } else if (mode === 'ocean') {
+      const pads = [
+        [130.81, 196.0, 293.66, 329.63],
+        [146.83, 220.0, 329.63, 392.0],
+        [110.0, 164.81, 246.94, 329.63],
+        [174.61, 261.63, 329.63, 392.0],
+      ];
+      const ch = pads[step % pads.length];
+      ch.forEach((f, i) => this.playBgmTone(f, now + i * 0.22, 4.6, i === 0 ? 0.055 : 0.036, 'pad'));
+      delayMs = 3600;
+    } else if (mode === 'guitar') {
+      const chords = [
+        [196.0, 246.94, 293.66, 392.0, 493.88],
+        [164.81, 246.94, 293.66, 392.0, 493.88],
+        [130.81, 196.0, 246.94, 329.63, 392.0],
+        [146.83, 220.0, 293.66, 369.99, 440.0],
+      ];
+      const bar = Math.floor(step / 8) % 4;
+      const pos = step % 8;
+      const pat = [0, 2, 3, 4, 2, 3, 1, 3];
+      const ch = chords[bar];
+      if (pos === 0) this.playBgmTone(ch[0] * 0.5, now, 2.2, 0.068, 'bass');
+      this.playBgmTone(ch[pat[pos]], now, 1.35, 0.052, 'guitar');
+      delayMs = 310;
+    } else if (mode === 'retro') {
+      const melody = [329.63, 392.0, 440.0, 392.0, 523.25, 493.88, 392.0, 329.63, 293.66, 329.63, 392.0, 440.0, 392.0, 329.63, 293.66, 261.63];
+      const bass = [130.81, 130.81, 196.0, 196.0, 174.61, 174.61, 130.81, 130.81, 146.83, 146.83, 196.0, 196.0, 130.81, 196.0, 130.81, 130.81];
+      const i = step % melody.length;
+      if (i % 2 === 0) this.playBgmTone(bass[i], now, 0.26, 0.068, 'bass');
+      this.playBgmTone(melody[i], now, 0.2, 0.034, 'chip');
+      delayMs = 285;
+    }
+
+    return delayMs / 1000;
+  }
+
+  setAmbientActive(active) {
+    this.ambientActive = Boolean(active);
+    if (!this.ctx) return;
+    if (this.bgmTimer) {
+      clearTimeout(this.bgmTimer);
+      this.bgmTimer = null;
+    }
+    const t = this.ctx.currentTime;
+    this.getBgmMode();
+    if (this.ambientActive && this.bgmEnabled) {
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().then(() => {
+          if (this.ambientActive && this.bgmEnabled) this.restartBgm(0);
+        }).catch(() => {});
+      }
+      if (this.bgmGain) {
+        this.bgmGain.gain.cancelScheduledValues(t);
+        this.bgmGain.gain.setTargetAtTime(0.38, t, 0.08);
+      }
+      if (this.ctx.state === 'running') this.restartBgm(240);
+    } else if (this.bgmGain) {
+      this.bgmGain.gain.cancelScheduledValues(t);
+      this.bgmGain.gain.setTargetAtTime(0, t, 0.03);
+    }
   }
 
   playAKShot(indoor = false) {
@@ -12245,6 +12614,7 @@ async function bootstrap() {
 
     state.theme = theme.id;
     state.currentTheme = theme;
+    audio.setTheme(theme.id);
     syncThemeUI(theme);
 
     if (broadcast && net.connected && net.role === 'host') {
@@ -13045,6 +13415,7 @@ async function bootstrap() {
     ui.victory.classList.toggle('active', state.mode === 'GAMEOVER');
     if (ui.perkOverlay) ui.perkOverlay.classList.toggle('active', state.mode === 'PERK');
     ui.hud.classList.toggle('visible', state.mode === 'PLAYING' || state.mode === 'PAUSED');
+    audio.setAmbientActive(state.mode === 'PLAYING' && !document.hidden);
     if (state.mode !== 'PLAYING') {
       ui.sniperScope.classList.remove('active');
       if (ui.speedLines) ui.speedLines.style.opacity = '0';
@@ -16907,6 +17278,28 @@ async function bootstrap() {
     state.sensitivity = parseFloat(ui.sensSlider.value);
     ui.sensVal.textContent = state.sensitivity.toFixed(1) + 'x';
   });
+  const BGM_LABELS = { lofi: '深夜 Lo-Fi', piano: '治愈钢琴', zen: '禅意古筝', bossa: '慵懒波萨', musicbox: '温柔八音盒', ocean: '深海冥想', guitar: '木吉他', retro: '轻快街机', off: '已关闭' };
+  const bgmPills = Array.from(document.querySelectorAll('.bgm-pill[data-bgm]'));
+  function syncBgmUI(mode) {
+    for (const pill of bgmPills) {
+      pill.classList.toggle('active', pill.dataset.bgm === mode);
+    }
+  }
+  syncBgmUI(audio.getBgmMode());
+  for (const pill of bgmPills) {
+    pill.addEventListener('click', () => {
+      const m = audio.setBgmMode(pill.dataset.bgm, state.mode !== 'PLAYING');
+      syncBgmUI(m);
+    });
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'KeyB' && !e.repeat && (state.mode === 'PLAYING' || state.mode === 'PAUSED')) {
+      e.preventDefault();
+      const m = audio.cycleBgmMode();
+      syncBgmUI(m);
+      pushBanner(`背景音乐 BGM // ${BGM_LABELS[m] || m}`);
+    }
+  });
 
   const GAME_KEY_CODES = new Set([
     'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'Tab',
@@ -16957,6 +17350,7 @@ async function bootstrap() {
   window.addEventListener('blur', clearInputs);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) clearInputs();
+    audio.setAmbientActive(state.mode === 'PLAYING' && !document.hidden);
   });
   window.addEventListener('compositionstart', () => {
     if (state.mode === 'PLAYING') {

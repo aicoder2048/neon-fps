@@ -13626,6 +13626,7 @@ async function bootstrap() {
     spawnParticles(bot, 22, { color: 0x90f2ff, sizeMin: 0.08, sizeMax: 0.18, spread: 6.2, up: 4.5, gravity: -9, lifeMin: 0.22, lifeMax: 0.45, opacity: 0.96 });
     spawnDynamicLight(new THREE.Vector3(bot.x, bot.y + 1.8, bot.z), 0x82e8ff, 44, 24, 0.24);
     state.shakeIntensity = Math.max(state.shakeIntensity || 0, 0.28);
+    for (const b of world.barrels) { if (!b.exploded && b.pos.distanceTo(bot) < 5.5 && b.fuseTimer < 0) { b.hp = 0; triggerBarrelExplosion(b); } }
   }
 
   function spawnElectricArc(from, to, colorHex = 0x9b72ff, thick = 1.0) {
@@ -14219,6 +14220,14 @@ async function bootstrap() {
       const maxRange = 64;
       const wHit = raycastWorld(origin.x, origin.y, origin.z, baseDir.x, baseDir.y, baseDir.z, world, maxRange);
       const wDist = wHit ? wHit.dist : maxRange;
+      for (const b of world.barrels) {
+        if (b.exploded) continue;
+        const bBox = { minX: b.pos.x - b.radius - 0.45, minY: 0, minZ: b.pos.z - b.radius - 0.45, maxX: b.pos.x + b.radius + 0.45, maxY: b.height + 0.45, maxZ: b.pos.z + b.radius + 0.45 };
+        if (rayVsAABB(origin.x, origin.y, origin.z, baseDir.x, baseDir.y, baseDir.z, bBox, wDist)) {
+          b.hp = 0;
+          triggerBarrelExplosion(b);
+        }
+      }
       let primary = null;
       let bestScore = Infinity;
       for (const e of state.enemies) {

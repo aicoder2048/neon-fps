@@ -7220,6 +7220,22 @@ class AudioEngine {
   }
 
 
+  playSniperWarn() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(1650, t);
+    o.frequency.exponentialRampToValueAtTime(2450, t + 0.18);
+    g.gain.setValueAtTime(0.08, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+    o.connect(g).connect(this.master);
+    o.start(t);
+    o.stop(t + 0.22);
+  }
+
   playIceShatter() {
     const ctx = this.ensure();
     if (!ctx) return;
@@ -12079,9 +12095,9 @@ async function bootstrap() {
     DEAD: 'DEAD',
   });
   const DIFFICULTY_DEFS = Object.freeze({
-    casual: { id: 'casual', label: '休闲', enemyDmg: 4, enemySpread: 0.15, enemyFireInterval: 0.42, shieldRegenDelay: 3.0, shieldRegenRate: 18, dropChance: 0.65, enemyHpScale: 0.85 },
-    standard: { id: 'standard', label: '标准', enemyDmg: 6, enemySpread: 0.11, enemyFireInterval: 0.30, shieldRegenDelay: 4.0, shieldRegenRate: 14, dropChance: 0.45, enemyHpScale: 1.0 },
-    hardcore: { id: 'hardcore', label: '硬核', enemyDmg: 10, enemySpread: 0.075, enemyFireInterval: 0.21, shieldRegenDelay: 5.5, shieldRegenRate: 8, dropChance: 0.30, enemyHpScale: 1.25 },
+    casual: { id: 'casual', label: '休闲', enemyDmg: 4, enemySpread: 0.14, enemyFireInterval: 0.40, shieldRegenDelay: 3.0, shieldRegenRate: 18, dropChance: 0.65, enemyHpScale: 0.90, grenadeRate: 0.18 },
+    standard: { id: 'standard', label: '标准', enemyDmg: 8, enemySpread: 0.085, enemyFireInterval: 0.25, shieldRegenDelay: 4.0, shieldRegenRate: 13, dropChance: 0.45, enemyHpScale: 1.15, grenadeRate: 0.45 },
+    hardcore: { id: 'hardcore', label: '硬核', enemyDmg: 13, enemySpread: 0.055, enemyFireInterval: 0.17, shieldRegenDelay: 5.5, shieldRegenRate: 8, dropChance: 0.30, enemyHpScale: 1.45, grenadeRate: 0.75 },
   });
   const BOW_MODES = ['triple', 'explosive', 'frost', 'thunder'];
   const BOW_MODE_META = Object.freeze({
@@ -12105,7 +12121,10 @@ async function bootstrap() {
   const ENEMY_ARCHETYPES = Object.freeze({
     rifleman: { id: 'rifleman', label: '步枪手', hpMult: 1.0, speedMult: 1.0, scale: 1.0, armorHex: 0x383e36, visorHex: 0xaa3020, visorIntensity: 0.65, burstCount: 3, dmgMult: 1.0 },
     rusher: { id: 'rusher', label: '突击手', hpMult: 0.75, speedMult: 1.35, scale: 0.96, armorHex: 0x4b2c25, visorHex: 0xff4c1c, visorIntensity: 1.25, burstCount: 3, dmgMult: 0.95 },
-    heavy: { id: 'heavy', label: '重甲兵', hpMult: 1.75, speedMult: 0.78, scale: 1.18, armorHex: 0x26343d, visorHex: 0x3ce8ff, visorIntensity: 1.35, burstCount: 5, dmgMult: 1.15 },
+    heavy: { id: 'heavy', label: '重甲兵', hpMult: 1.75, speedMult: 0.78, scale: 1.18, armorHex: 0x26343d, visorHex: 0x3ce8ff, visorIntensity: 1.35, burstCount: 5, dmgMult: 1.15, energyShield: 75 },
+    shield: { id: 'shield', label: '能量盾兵', hpMult: 1.55, speedMult: 0.86, scale: 1.10, armorHex: 0x1d3b52, visorHex: 0x38e4ff, visorIntensity: 1.45, burstCount: 3, dmgMult: 1.0, hasShieldWall: true, energyShield: 85 },
+    sniper: { id: 'sniper', label: '红线狙击手', hpMult: 0.88, speedMult: 0.92, scale: 0.98, armorHex: 0x2a1f2d, visorHex: 0xff1e4c, visorIntensity: 1.65, burstCount: 1, dmgMult: 2.2, isSniper: true, energyShield: 45 },
+    jetpack: { id: 'jetpack', label: '喷气突击兵', hpMult: 1.08, speedMult: 1.28, scale: 1.0, armorHex: 0x3a281d, visorHex: 0xffaa22, visorIntensity: 1.4, burstCount: 4, dmgMult: 1.05, hasJetpack: true, energyShield: 55 },
     boss: { id: 'boss', label: '泰坦机甲 BOSS', hpMult: 22.0, speedMult: 0.68, scale: 2.45, armorHex: 0x20262e, visorHex: 0xff2a3c, visorIntensity: 1.6, burstCount: 8, dmgMult: 1.35, spreadMult: 0.85, isBoss: true },
   });
   const PICKUP_DEFS = Object.freeze({
@@ -12300,7 +12319,7 @@ async function bootstrap() {
   const bossMissileTipGeo = new THREE.ConeGeometry(0.068, 0.18, 8);
 
 
-  const TEAM_ARCH_LIST = ['rifleman', 'rusher', 'heavy', 'boss'];
+  const TEAM_ARCH_LIST = ['rifleman', 'rusher', 'heavy', 'shield', 'sniper', 'jetpack', 'boss'];
   const BOT_STATE_LIST = ['PATROL', 'ALERT', 'CHASE', 'EVADE', 'ATTACK', 'DYING', 'DEAD'];
 
   const state = {
@@ -13787,6 +13806,7 @@ async function bootstrap() {
       tagFillEl: tagEl.querySelector('.enemy-tag-fill'),
       tagVisible: false,
     };
+    attachEnemyGear(rec, arch);
     state.enemies.push(rec);
     return rec;
   }
@@ -13794,7 +13814,7 @@ async function bootstrap() {
   function spawnTeamBots() {
     clearEnemies();
     let nextId = 0;
-    const archCycle = ['rifleman', 'rusher', 'rifleman', 'heavy', 'rusher'];
+    const archCycle = ['shield', 'sniper', 'jetpack', 'heavy', 'rusher', 'rifleman'];
     for (let i = 0; i < state.teamConfig.blueBots; i++) {
       createBotEntity(nextId++, 'blue', archCycle[i % archCycle.length], i, 'Bot-B' + (i + 1));
     }
@@ -14904,6 +14924,29 @@ async function bootstrap() {
 
     const coreCrit = Boolean(opts.coreCrit);
     const isCrit = headshot || coreCrit;
+    const wId = (typeof opts !== 'undefined' && opts.weaponId) ? opts.weaponId : state.weapon.id;
+    if (enemy.hasShieldWall && !headshot && shotDir && wId !== 'rpg' && wId !== 'explosion' && wId !== 'tesla' && wId !== 'missile') {
+      const fwdX = Math.sin(enemy.yaw || 0), fwdZ = Math.cos(enemy.yaw || 0);
+      const frontDot = -(shotDir.x * fwdX + shotDir.z * fwdZ);
+      if (frontDot > 0.32) {
+        dmg = Math.max(4, Math.round(dmg * 0.25));
+        spawnParticles(hitPos, 7, { color: 0x38e8ff, sizeMin: 0.04, sizeMax: 0.08, spread: 3.5, up: 1.0, gravity: -6, lifeMin: 0.1, lifeMax: 0.22, opacity: 0.95 });
+      }
+    }
+    if (enemy.energyShield > 0) {
+      const shMult = (wId === 'laser' || wId === 'tesla') ? 1.5 : 1.0;
+      const absorbed = Math.min(enemy.energyShield, Math.round(dmg * shMult));
+      enemy.energyShield -= absorbed;
+      dmg = Math.max(0, dmg - Math.round(absorbed / shMult));
+      spawnParticles(hitPos, 6, { color: 0x4ae8ff, sizeMin: 0.04, sizeMax: 0.09, spread: 3.2, up: 1.2, gravity: -4, lifeMin: 0.12, lifeMax: 0.24, opacity: 0.92 });
+      if (enemy.energyShield <= 0) spawnTeslaRing(enemy.pos.clone().add(new THREE.Vector3(0, 1.0, 0)), 0x4ae8ff, 2.0);
+    }
+    if ((enemy.archetype === 'rusher' || enemy.hasJetpack) && enemy.dodgeCd <= 0 && !(enemy.freezeTimer > 0) && Math.random() < 0.36) {
+      const side = Math.random() < 0.5 ? 1 : -1;
+      enemy.dodgeDir.set(Math.cos(enemy.yaw || 0) * side, 0, -Math.sin(enemy.yaw || 0) * side);
+      enemy.dodgeTimer = 0.26;
+      enemy.dodgeCd = 3.2;
+    }
     enemy.hp = Math.max(0, enemy.hp - dmg);
     enemy.hitFlash = 0.14;
     enemy.flinch = enemy.isBoss ? 0.1 : 0.24;
@@ -14919,6 +14962,7 @@ async function bootstrap() {
     if (enemy.hp <= 0) {
       enemy.hp = 0;
       enemy.state = 'DYING';
+      clearSniperLaser(enemy);
       if (enemy.freezeTimer > 0) { clearEnemyIceShell(enemy); spawnIceShatter(enemy.pos.clone().add(new THREE.Vector3(0, 1.0, 0))); if (!enemy.isBoss && enemy.group) enemy.group.visible = false; }
       else if (opts.weaponId === 'tesla' || state.weapon.id === 'tesla') { spawnElectricVaporize(enemy.pos.clone().add(new THREE.Vector3(0, 1.0, 0))); }
       enemy.deathTimer = 0;
@@ -15280,6 +15324,149 @@ async function bootstrap() {
     const meta = GRENADE_META[next];
     pushBanner(`战术手雷切换 // ${meta.label} ([G] 投掷 · [E/H] 切换)`);
     return next;
+  }
+
+  function attachEnemyGear(enemy, arch) {
+    const sc = enemy.scale || 1.0;
+    const root = enemy.meshParts && enemy.meshParts.bodyPivot ? enemy.meshParts.bodyPivot : enemy.group;
+    if (!root) return;
+    if (arch.hasShieldWall) {
+      const sMat = new THREE.MeshStandardMaterial({
+        color: 0x38e8ff, emissive: 0x18b8ff, emissiveIntensity: 0.9,
+        transparent: true, opacity: 0.42, roughness: 0.15, side: THREE.DoubleSide,
+      });
+      const shield = new THREE.Mesh(new THREE.BoxGeometry(0.92 * sc, 1.38 * sc, 0.08), sMat);
+      shield.position.set(0.18 * sc, 1.02 * sc, 0.52 * sc);
+      root.add(shield);
+      enemy.riotShield = shield;
+      enemy.hasShieldWall = true;
+    }
+    if (arch.hasJetpack) {
+      const jpMat = new THREE.MeshStandardMaterial({ color: 0xff9a28, emissive: 0xff6218, emissiveIntensity: 1.2, roughness: 0.25 });
+      const jp = new THREE.Group();
+      for (const sx of [-0.14, 0.14]) {
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.075 * sc, 0.095 * sc, 0.44 * sc, 8), jpMat);
+        cyl.position.set(sx * sc, 1.18 * sc, -0.32 * sc);
+        jp.add(cyl);
+      }
+      root.add(jp);
+      enemy.hasJetpack = true;
+      enemy.jetCd = 2.0 + Math.random() * 2.5;
+      enemy.jetVelY = 0;
+    }
+    if (arch.isSniper) {
+      enemy.isSniper = true;
+      enemy.sniperAimTimer = 0;
+    }
+    const diff = getDifficultyDef();
+    const baseEs = arch.energyShield || (arch.id === 'heavy' ? 75 : 0);
+    enemy.maxEnergyShield = Math.round(baseEs * (diff.enemyHpScale || 1));
+    enemy.energyShield = enemy.maxEnergyShield;
+    enemy.grenadeCd = 6.5 + Math.random() * 5.0;
+    enemy.dodgeCd = 0;
+    enemy.dodgeTimer = 0;
+    enemy.dodgeDir = new THREE.Vector3();
+  }
+
+  function clearSniperLaser(enemy) {
+    if (enemy && enemy.sniperLaser) {
+      fxGroup.remove(enemy.sniperLaser);
+      if (enemy.sniperLaser.geometry) enemy.sniperLaser.geometry.dispose();
+      if (enemy.sniperLaser.material) enemy.sniperLaser.material.dispose();
+      enemy.sniperLaser = null;
+    }
+  }
+
+  function throwEnemyGrenade(enemy, targetPos) {
+    const startPos = new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.45, enemy.pos.z);
+    const toT = targetPos.clone().sub(startPos);
+    const dist = Math.max(4, Math.min(28, Math.hypot(toT.x, toT.z)));
+    const vel = new THREE.Vector3(toT.x, 0, toT.z).normalize().multiplyScalar(dist * 0.72);
+    vel.y = 6.8;
+    const group = new THREE.Group();
+    group.position.copy(startPos);
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x8a1818, emissive: 0xff2222, emissiveIntensity: 0.9, roughness: 0.4 });
+    const ledMat = new THREE.MeshBasicMaterial({ color: 0xff3030 });
+    group.add(new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), bodyMat));
+    fxGroup.add(group);
+    state.grenades.push({
+      pos: startPos, vel, fuse: 1.55, age: 0, group, cap: group, bodyMat, ledMat,
+      gType: 'frag', fromEnemy: true,
+      ownerTeam: enemy.team,
+    });
+    if (!enemy.team === state.match.localTeam) {
+      pushBanner('⚠ 敌方投掷手雷！注意滑铲闪避!', true);
+    }
+  }
+
+  function updateEnemyTactics(enemy, dt, seesTarget, targetPos) {
+    if (enemy.dodgeCd > 0) enemy.dodgeCd = Math.max(0, enemy.dodgeCd - dt);
+    if (enemy.dodgeTimer > 0) {
+      enemy.dodgeTimer = Math.max(0, enemy.dodgeTimer - dt);
+      enemy.pos.x += enemy.dodgeDir.x * 8.5 * dt;
+      enemy.pos.z += enemy.dodgeDir.z * 8.5 * dt;
+      resolveCylinderXZ(enemy.pos, 0.44, 1.8, world);
+    }
+    if (enemy.hasJetpack) {
+      if (enemy.jetCd > 0) enemy.jetCd -= dt;
+      if (enemy.pos.y > 0 || enemy.jetVelY > 0) {
+        enemy.jetVelY -= 13.5 * dt;
+        enemy.pos.y = Math.max(0, enemy.pos.y + enemy.jetVelY * dt);
+        if (enemy.pos.y === 0) enemy.jetVelY = 0;
+        if (enemy.jetVelY > 0 && Math.random() < 0.7) {
+          spawnParticles(new THREE.Vector3(enemy.pos.x, enemy.pos.y + 0.6, enemy.pos.z), 1, {
+            color: 0xff9c2a, sizeMin: 0.06, sizeMax: 0.14, spread: 0.8, up: -2.2, gravity: -4, lifeMin: 0.14, lifeMax: 0.28, opacity: 0.9,
+          });
+        }
+      } else if (seesTarget && enemy.jetCd <= 0 && !(enemy.freezeTimer > 0)) {
+        enemy.jetVelY = 10.2;
+        enemy.jetCd = 4.6 + Math.random() * 2.4;
+      }
+      if (enemy.meshParts && enemy.meshParts.root) enemy.meshParts.root.position.y = enemy.pos.y;
+    }
+    if (enemy.isSniper) {
+      if (seesTarget && !(enemy.freezeTimer > 0) && enemy.state !== 'DYING' && enemy.state !== 'DEAD') {
+        if (enemy.sniperAimTimer === 0) audio.playSniperWarn();
+        enemy.sniperAimTimer += dt;
+        const from = new THREE.Vector3(enemy.pos.x, enemy.pos.y + 1.48 * (enemy.scale || 1), enemy.pos.z);
+        const to = new THREE.Vector3(targetPos.x, targetPos.y + 1.25, targetPos.z);
+        if (!enemy.sniperLaser) {
+          const geo = new THREE.BufferGeometry().setFromPoints([from, to]);
+          const mat = new THREE.LineBasicMaterial({ color: 0xff1e4c, transparent: true, opacity: 0.85 });
+          enemy.sniperLaser = new THREE.Line(geo, mat);
+          fxGroup.add(enemy.sniperLaser);
+        } else {
+          const posAttr = enemy.sniperLaser.geometry.attributes.position;
+          posAttr.setXYZ(0, from.x, from.y, from.z);
+          posAttr.setXYZ(1, to.x, to.y, to.z);
+          posAttr.needsUpdate = true;
+          enemy.sniperLaser.material.opacity = enemy.sniperAimTimer > 0.85 ? 1.0 : 0.65;
+        }
+        if (enemy.sniperAimTimer >= 1.15) {
+          enemy.sniperAimTimer = 0;
+          clearSniperLaser(enemy);
+          spawnTracer(from, to, 0xff2855);
+          const diff = getDifficultyDef();
+          if (targetPos.distanceTo(state.player.pos) < 2.2) {
+            applyPlayerDamage(Math.round(diff.enemyDmg * 2.6), enemy.pos);
+          }
+        }
+      } else {
+        enemy.sniperAimTimer = 0;
+        clearSniperLaser(enemy);
+      }
+    }
+    if (!enemy.isBoss && !(enemy.freezeTimer > 0) && enemy.grenadeCd !== undefined) {
+      enemy.grenadeCd -= dt;
+      const dist = enemy.pos.distanceTo(targetPos);
+      const diff = getDifficultyDef();
+      if (enemy.grenadeCd <= 0 && dist > 7.5 && dist < 28) {
+        enemy.grenadeCd = 9.0 + Math.random() * 5.0;
+        if (Math.random() < (diff.grenadeRate || 0.3)) {
+          throwEnemyGrenade(enemy, targetPos);
+        }
+      }
+    }
   }
 
   function applyEnemyFreeze(e, dur) {
@@ -16506,12 +16693,16 @@ async function bootstrap() {
     }
 
     if (bot.state === 'DEAD') {
+      clearSniperLaser(bot);
       if (isAuthority() && !state.match.over) {
         bot.respawnTimer -= dt;
         if (bot.respawnTimer <= 0) respawnBot(bot);
       }
       return;
     }
+    const tPos = bot.team === state.match.localTeam ? (state.enemies.find((o) => o.team !== bot.team && o.state !== 'DYING' && o.state !== 'DEAD')?.pos || state.player.pos) : state.player.pos;
+    const seesT = bot.pos.distanceTo(tPos) < 42 && hasLineOfSight(bot.pos.x, bot.pos.y + 1.45, bot.pos.z, tPos.x, tPos.y + 1.3, tPos.z, world);
+    updateEnemyTactics(bot, dt, seesT, tPos);
 
     if (!isAuthority()) {
       const prevX = bot.pos.x;

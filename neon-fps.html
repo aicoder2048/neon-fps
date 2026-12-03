@@ -4999,6 +4999,62 @@ class AudioEngine {
   }
 
 
+  playIceShatter() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    [2900, 3750, 4600, 2250, 3300].forEach((freq, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'triangle';
+      const st = t + i * 0.022;
+      o.frequency.setValueAtTime(freq, st);
+      o.frequency.exponentialRampToValueAtTime(freq * 0.52, st + 0.14);
+      g.gain.setValueAtTime(0.16, st);
+      g.gain.exponentialRampToValueAtTime(0.001, st + 0.16);
+      o.connect(g).connect(this.master);
+      o.start(st);
+      o.stop(st + 0.17);
+    });
+  }
+
+  playBlackholeHum() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(98, t);
+    o.frequency.exponentialRampToValueAtTime(42, t + 1.1);
+    o.frequency.exponentialRampToValueAtTime(160, t + 1.9);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 340;
+    g.gain.setValueAtTime(0.28, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 2.0);
+    o.connect(lp).connect(g).connect(this.master);
+    o.start(t);
+    o.stop(t + 2.05);
+  }
+
+  playFuseBeep() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    [0, 0.11, 0.22].forEach((off, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(1100 + i * 240, t + off);
+      g.gain.setValueAtTime(0.11, t + off);
+      g.gain.exponentialRampToValueAtTime(0.001, t + off + 0.07);
+      o.connect(g).connect(this.master);
+      o.start(t + off);
+      o.stop(t + off + 0.08);
+    });
+  }
+
   playBowShot(arrowType = 'triple') {
     const ctx = this.ensure();
     if (!ctx) return;
@@ -8808,12 +8864,12 @@ async function bootstrap() {
   const WEAPON_SLOTS = ['ak47', 'm870', 'svd', 'minigun', 'bow', 'laser', 'rpg', 'missile', 'tesla'];
   const WEAPON_DEFS = Object.freeze({
     ak47: { id: 'ak47', slot: 1, name: 'AK-47', sub: '7.62MM AUTO', auto: true, fireInterval: 0.10, pellets: 1, bodyDmg: 34, headDmg: 85, maxMag: 30, startReserve: 150, maxReserve: 240, reloadDuration: 2.1, hipSpread: 0.008, adsSpread: 0.002, adsFov: 56, recoilPitch: 0.020, recoilYaw: 0.013, hasScope: false },
-    m870: { id: 'm870', slot: 2, name: 'M870 霰弹枪', sub: '12G PUMP', auto: false, fireInterval: 0.76, pellets: 8, bodyDmg: 18, headDmg: 34, maxMag: 8, startReserve: 40, maxReserve: 64, reloadDuration: 2.2, hipSpread: 0.056, adsSpread: 0.036, adsFov: 62, recoilPitch: 0.055, recoilYaw: 0.022, hasScope: false },
+    m870: { id: 'm870', slot: 2, name: 'M870 龙息霰弹', sub: '龙息击飞 · 碎冰1.6x', auto: false, fireInterval: 0.76, pellets: 8, bodyDmg: 18, headDmg: 34, maxMag: 8, startReserve: 40, maxReserve: 64, reloadDuration: 2.2, hipSpread: 0.056, adsSpread: 0.036, adsFov: 62, recoilPitch: 0.055, recoilYaw: 0.022, hasScope: false },
     svd: { id: 'svd', slot: 3, name: 'SVD 狙击枪', sub: '7.62x54R SCOPE', auto: false, fireInterval: 0.85, pellets: 1, bodyDmg: 150, headDmg: 320, maxMag: 10, startReserve: 40, maxReserve: 60, reloadDuration: 2.3, hipSpread: 0.016, adsSpread: 0, adsFov: 26, recoilPitch: 0.048, recoilYaw: 0.010, hasScope: true },
     minigun: { id: 'minigun', slot: 4, name: 'M134 加特林', sub: '7.62 ROTARY', auto: true, fireInterval: 0.055, pellets: 1, bodyDmg: 18, headDmg: 36, maxMag: 150, startReserve: 450, maxReserve: 600, reloadDuration: 3.0, hipSpread: 0.025, adsSpread: 0.013, adsFov: 60, recoilPitch: 0.0085, recoilYaw: 0.011, hasScope: false },
     bow: { id: 'bow', slot: 5, name: '复合战术弓', sub: '三连散射 · [E]切箭', auto: false, fireInterval: 0.42, pellets: 1, bodyDmg: 68, headDmg: 135, maxMag: 12, startReserve: 48, maxReserve: 72, reloadDuration: 1.5, hipSpread: 0.004, adsSpread: 0.001, adsFov: 52, recoilPitch: 0.016, recoilYaw: 0.004, hasScope: false, projectile: 'bow' },
     laser: { id: 'laser', slot: 6, name: 'X-09 激光炮', sub: 'PLASMA BEAM', auto: true, fireInterval: 0.14, pellets: 1, bodyDmg: 46, headDmg: 98, maxMag: 40, startReserve: 160, maxReserve: 240, reloadDuration: 2.0, hipSpread: 0.004, adsSpread: 0.0005, adsFov: 52, recoilPitch: 0.010, recoilYaw: 0.005, hasScope: false, projectile: 'laser' },
-    rpg: { id: 'rpg', slot: 7, name: 'RPG-7 火箭炮', sub: '85MM HE ROCKET', auto: false, fireInterval: 1.35, pellets: 1, bodyDmg: 240, headDmg: 240, maxMag: 1, startReserve: 8, maxReserve: 12, reloadDuration: 2.1, hipSpread: 0.004, adsSpread: 0.001, adsFov: 56, recoilPitch: 0.075, recoilYaw: 0.015, hasScope: false, projectile: 'rocket' },
+    rpg: { id: 'rpg', slot: 7, name: 'RPG-7 温压火箭', sub: '蘑菇云火海 · 火箭跳', auto: false, fireInterval: 1.35, pellets: 1, bodyDmg: 240, headDmg: 240, maxMag: 1, startReserve: 8, maxReserve: 12, reloadDuration: 2.1, hipSpread: 0.004, adsSpread: 0.001, adsFov: 56, recoilPitch: 0.075, recoilYaw: 0.015, hasScope: false, projectile: 'rocket' },
     missile: { id: 'missile', slot: 8, name: '蜂群追踪导弹', sub: '1-5 自动锁定齐射', auto: false, fireInterval: 0.92, pellets: 1, bodyDmg: 115, headDmg: 115, maxMag: 5, startReserve: 25, maxReserve: 45, reloadDuration: 2.4, hipSpread: 0.01, adsSpread: 0.005, adsFov: 56, recoilPitch: 0.042, recoilYaw: 0.014, hasScope: false, projectile: 'missile' },
     tesla: { id: 'tesla', slot: 9, name: '宙斯雷暴炮', sub: '天罚落雷 · 5连锁电弧', auto: true, fireInterval: 0.22, pellets: 1, bodyDmg: 58, headDmg: 112, maxMag: 36, startReserve: 144, maxReserve: 216, reloadDuration: 2.2, hipSpread: 0.006, adsSpread: 0.002, adsFov: 55, recoilPitch: 0.022, recoilYaw: 0.010, hasScope: false, projectile: 'tesla' },
   });
@@ -9812,6 +9868,9 @@ async function bootstrap() {
 
   function applyEnemyDamage(enemy, dmg, headshot, hitPos, shotDir) {
     if (enemy.state === 'DYING' || enemy.state === 'DEAD') return;
+    const wasFrozen = enemy.freezeTimer > 0;
+    if (wasFrozen && state.weapon.id === 'm870') dmg = Math.round(dmg * 1.6);
+    if (state.weapon.id === 'm870' && enemy.hp > dmg) { enemy.pos.x += shotDir.x * 0.9; enemy.pos.z += shotDir.z * 0.9; }
     enemy.hp -= dmg;
     enemy.hitFlash = 0.14;
     enemy.flinch = 0.25;
@@ -9823,6 +9882,8 @@ async function bootstrap() {
     if (enemy.hp <= 0) {
       enemy.hp = 0;
       enemy.state = 'DYING';
+      if (wasFrozen) { clearEnemyIceShell(enemy); spawnIceShatter(enemy.pos.clone().add(new THREE.Vector3(0, 1.0, 0))); if (enemy.group) enemy.group.visible = false; }
+      else if (state.weapon.id === 'tesla' || (state.weapon.id === 'bow' && state.weapon.bowMode === 'thunder')) { spawnElectricVaporize(enemy.pos.clone().add(new THREE.Vector3(0, 1.0, 0))); }
       enemy.deathTimer = 0;
       enemy.deathDir.copy(shotDir).setY(0).normalize();
       if (enemy.deathDir.lengthSq() < 0.01) enemy.deathDir.set(0, 0, -1);
@@ -9928,14 +9989,16 @@ async function bootstrap() {
 
     const group = new THREE.Group();
     group.position.copy(startPos);
-    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x455736, roughness: 0.68, metalness: 0.25 });
+    const gMode = state.weapon.grenadeMode || 'frag';
+    const gMeta = GRENADE_META[gMode] || GRENADE_META.frag;
+    const bodyMat = new THREE.MeshStandardMaterial({ color: gMeta.hex, roughness: 0.55, metalness: 0.3 });
     const body = new THREE.Mesh(grenadeBodyGeo, bodyMat);
     body.scale.set(0.92, 1.15, 0.92);
     group.add(body);
     const cap = new THREE.Mesh(grenadeCapGeo, mats.akDarkMetal);
     cap.position.y = 0.11;
     group.add(cap);
-    const ledMat = new THREE.MeshBasicMaterial({ color: 0xff2a2a });
+    const ledMat = new THREE.MeshBasicMaterial({ color: gMeta.led });
     const led = new THREE.Mesh(grenadeLedGeo, ledMat);
     led.position.set(0, 0.14, 0.03);
     group.add(led);
@@ -9950,8 +10013,9 @@ async function bootstrap() {
       cap,
       bodyMat,
       ledMat,
+      gType: gMode,
     });
-    pushBanner(`投掷破片手雷 // FRAG OUT (${w.grenades} LEFT)`);
+    pushBanner(`投掷 ${gMeta.label} (${w.grenades} LEFT)`);
     return true;
   }
 
@@ -9959,6 +10023,40 @@ async function bootstrap() {
     fxGroup.remove(g.group);
     g.bodyMat.dispose();
     g.ledMat.dispose();
+    const gType = g.gType || 'frag';
+    const gCenter = new THREE.Vector3(g.pos.x, Math.max(0.45, g.pos.y), g.pos.z);
+    if (gType === 'blackhole') {
+      spawnBlackhole(gCenter);
+      return;
+    }
+    if (gType === 'frost') {
+      spawnTeslaRing(gCenter, 0x52e8ff, 5.5);
+      spawnParticles(gCenter, 34, { color: 0x7af4ff, sizeMin: 0.08, sizeMax: 0.18, spread: 7.5, up: 3.0, gravity: -3.5, lifeMin: 0.4, lifeMax: 0.8, opacity: 0.92 });
+      spawnDynamicLight(gCenter, 0x52e8ff, 34, 18, 0.35);
+      audio.playIceShatter();
+      for (const e of state.enemies) {
+        if (e.state === 'DYING' || e.state === 'DEAD') continue;
+        const d = e.pos.distanceTo(gCenter);
+        if (d < 9.5) {
+          applyEnemyFreeze(e, 3.2);
+          const dmg = Math.round(32 + 45 * (1 - d / 9.5));
+          applyEnemyDamage(e, dmg, false, e.pos.clone().add(new THREE.Vector3(0, 1.1, 0)), e.pos.clone().sub(gCenter).normalize());
+        }
+      }
+      return;
+    }
+    if (gType === 'cluster' && !g.isSub) {
+      for (let k = 0; k < 5; k++) {
+        const ang = (k / 5) * Math.PI * 2 + Math.random() * 0.4;
+        const subGrp = new THREE.Group();
+        subGrp.position.copy(gCenter);
+        const sm = new THREE.MeshStandardMaterial({ color: 0xff5a2c, roughness: 0.4 });
+        const sl = new THREE.MeshBasicMaterial({ color: 0xffd24c });
+        subGrp.add(new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 6), sm));
+        fxGroup.add(subGrp);
+        state.grenades.push({ pos: gCenter.clone(), vel: new THREE.Vector3(Math.cos(ang) * 7.5, 6.2 + Math.random() * 2.2, Math.sin(ang) * 7.5), fuse: 0.52 + k * 0.06, age: 0, group: subGrp, cap: subGrp, bodyMat: sm, ledMat: sl, gType: 'frag', isSub: true });
+      }
+    }
 
     const center = new THREE.Vector3(g.pos.x, Math.max(0.45, g.pos.y), g.pos.z);
     state.events.push({ type: 'EXPLOSION', pos: center, maxRadius: 9.5, label: '破片手雷引爆 // FRAG DETONATED' });
@@ -9996,6 +10094,235 @@ async function bootstrap() {
 
   const BEAM_UP = new THREE.Vector3(0, 1, 0);
 
+
+  const GRENADE_MODES = ['frag', 'blackhole', 'frost', 'cluster'];
+  const GRENADE_META = Object.freeze({
+    frag: { label: '破片高爆雷', short: '破片雷', color: '#f5a623', hex: 0x455736, led: 0xff2a2a },
+    blackhole: { label: '重力黑洞雷', short: '🌀黑洞雷', color: '#c48aff', hex: 0x3b1f5e, led: 0xb66eff },
+    frost: { label: '极寒霜冻雷', short: '❄️冰冻雷', color: '#62f0ff', hex: 0x1d5f78, led: 0x52e8ff },
+    cluster: { label: '子母集束雷', short: '🧨集束雷', color: '#ff6c47', hex: 0x6b281c, led: 0xff6e2c },
+  });
+
+  function cycleGrenadeMode() {
+    const idx = GRENADE_MODES.indexOf(state.weapon.grenadeMode || 'frag');
+    const next = GRENADE_MODES[(idx + 1) % GRENADE_MODES.length];
+    state.weapon.grenadeMode = next;
+    const meta = GRENADE_META[next];
+    pushBanner(`战术手雷切换 // ${meta.label} ([G] 投掷 · [E/H] 切换)`);
+    return next;
+  }
+
+  function applyEnemyFreeze(e, dur) {
+    if (!e || e.state === 'DYING' || e.state === 'DEAD') return;
+    const d = e.archetype === 'boss' || e.isBoss ? Math.min(dur, 1.6) : dur;
+    e.freezeTimer = Math.max(e.freezeTimer || 0, d);
+    if (!e.iceShell && e.group) {
+      const sc = e.scale || 1.0;
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0x8ef4ff,
+        emissive: 0x22c8ff,
+        emissiveIntensity: 0.75,
+        transparent: true,
+        opacity: 0.52,
+        roughness: 0.12,
+        metalness: 0.1,
+      });
+      const mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.68 * sc, 1), mat);
+      mesh.scale.set(0.85, 1.55, 0.85);
+      mesh.position.set(0, 1.0 * sc, 0);
+      e.group.add(mesh);
+      e.iceShell = { mesh, mat };
+    }
+  }
+
+  function clearEnemyIceShell(e) {
+    if (e && e.iceShell) {
+      if (e.group) e.group.remove(e.iceShell.mesh);
+      if (e.iceShell.mesh.geometry) e.iceShell.mesh.geometry.dispose();
+      if (e.iceShell.mat) e.iceShell.mat.dispose();
+      e.iceShell = null;
+    }
+  }
+
+  function spawnIceShatter(pos) {
+    audio.playIceShatter();
+    spawnTeslaRing(pos, 0x62f4ff, 2.8);
+    spawnParticles(pos, 28, {
+      color: 0x8ef6ff, sizeMin: 0.06, sizeMax: 0.16, spread: 6.2, up: 3.6,
+      gravity: -11, lifeMin: 0.35, lifeMax: 0.78, opacity: 0.94,
+    });
+    spawnParticles(pos, 14, {
+      color: 0xffffff, sizeMin: 0.04, sizeMax: 0.1, spread: 5.0, up: 2.8,
+      gravity: -9, lifeMin: 0.25, lifeMax: 0.55, opacity: 0.96,
+    });
+    spawnDynamicLight(new THREE.Vector3(pos.x, pos.y + 1.0, pos.z), 0x52ecff, 30, 16, 0.24);
+  }
+
+  function spawnElectricVaporize(pos) {
+    spawnTeslaRing(pos, 0xb072ff, 2.6);
+    spawnParticles(pos, 24, {
+      color: 0x8ef2ff, sizeMin: 0.05, sizeMax: 0.12, spread: 3.2, up: 6.5,
+      gravity: 1.5, lifeMin: 0.32, lifeMax: 0.68, opacity: 0.95,
+    });
+  }
+
+  function spawnFireZone(center, radius = 5.0, duration = 3.2, ownerTeam, ownerMeta) {
+    if (!state.fireZones) state.fireZones = [];
+    const geo = new THREE.RingGeometry(0.4, radius, 26);
+    const mat = new THREE.MeshBasicMaterial({
+      color: 0xff5a18, transparent: true, opacity: 0.62,
+      side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(center.x, Math.max(0.08, center.y - 0.3), center.z);
+    mesh.rotation.x = -Math.PI / 2;
+    fxGroup.add(mesh);
+    state.fireZones.push({
+      pos: center.clone(), radius, life: duration, age: 0, tick: 0,
+      mesh, geo, mat, ownerTeam, ownerMeta,
+    });
+  }
+
+  function spawnBlackhole(center, ownerTeam, ownerMeta) {
+    if (!state.blackholes) state.blackholes = [];
+    audio.playBlackholeHum();
+    const group = new THREE.Group();
+    group.position.set(center.x, Math.max(1.3, center.y + 0.9), center.z);
+    const coreMat = new THREE.MeshBasicMaterial({ color: 0x090412 });
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.72, 14, 12), coreMat);
+    group.add(core);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: 0xb66eff, transparent: true, opacity: 0.85,
+      side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.85, 2.1, 28), ringMat);
+    ring.rotation.x = Math.PI / 2.4;
+    group.add(ring);
+    fxGroup.add(group);
+    state.blackholes.push({
+      pos: group.position.clone(), radius: 11.5, life: 2.2, age: 0,
+      group, core, ring, coreMat, ringMat, ownerTeam, ownerMeta,
+    });
+    spawnDynamicLight(group.position, 0x9b52ff, 34, 20, 2.2);
+  }
+
+  function spawnDelayedArrowBlast(center, ownerTeam, ownerMeta) {
+    if (!state.delayedBlasts) state.delayedBlasts = [];
+    audio.playFuseBeep();
+    const mat = new THREE.MeshBasicMaterial({ color: 0xff3c18, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending });
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), mat);
+    mesh.position.copy(center);
+    fxGroup.add(mesh);
+    state.delayedBlasts.push({ pos: center.clone(), fuse: 0.35, age: 0, mesh, mat, ownerTeam, ownerMeta });
+  }
+
+  function updateSpecialZones(stepDt) {
+    if (state.delayedBlasts && state.delayedBlasts.length) {
+      for (let i = state.delayedBlasts.length - 1; i >= 0; i--) {
+        const db = state.delayedBlasts[i];
+        db.age += stepDt;
+        const pulse = 1 + Math.sin(db.age * 42) * 0.45;
+        db.mesh.scale.setScalar(pulse);
+        if (db.age >= db.fuse) {
+          fxGroup.remove(db.mesh);
+          db.mesh.geometry.dispose();
+          db.mat.dispose();
+          state.delayedBlasts.splice(i, 1);
+          state.events.push({ type: 'EXPLOSION', pos: db.pos, maxRadius: 6.4, heavy: false, label: '烈焰爆炸箭引爆' });
+          spawnTeslaRing(db.pos, 0xff6e2c, 3.6);
+          for (const e of state.enemies) {
+            if (e.state === 'DYING' || e.state === 'DEAD') continue;
+            
+            const d = e.pos.distanceTo(db.pos);
+            if (d < 6.2) {
+              const dmg = Math.round(58 + 115 * (1 - d / 6.2));
+              const dir = e.pos.clone().sub(db.pos).normalize();
+              applyEnemyDamage(e, dmg, false, e.pos.clone().add(new THREE.Vector3(0, 1.1, 0)), dir);
+            }
+          }
+          for (const b of world.barrels) {
+            if (!b.exploded && b.pos.distanceTo(db.pos) < 5.5 && b.fuseTimer < 0) b.fuseTimer = 0.05;
+          }
+        }
+      }
+    }
+    if (state.blackholes && state.blackholes.length) {
+      for (let i = state.blackholes.length - 1; i >= 0; i--) {
+        const bh = state.blackholes[i];
+        bh.age += stepDt;
+        bh.ring.rotation.z += stepDt * 7.5;
+        const sc = 1 + Math.sin(bh.age * 14) * 0.14;
+        bh.core.scale.setScalar(sc);
+        if (Math.random() < 0.65) {
+          const ang = Math.random() * Math.PI * 2;
+          const r = 2.0 + Math.random() * 5.0;
+          const p = new THREE.Vector3(bh.pos.x + Math.cos(ang) * r, bh.pos.y + (Math.random() - 0.5) * 1.5, bh.pos.z + Math.sin(ang) * r);
+          spawnParticles(p, 1, { color: 0xc280ff, sizeMin: 0.05, sizeMax: 0.11, spread: 1.5, up: 0.2, gravity: 0, lifeMin: 0.18, lifeMax: 0.32, opacity: 0.9 });
+        }
+        for (const e of state.enemies) {
+          if (e.state === 'DYING' || e.state === 'DEAD' || e.isBoss || e.archetype === 'boss') continue;
+          
+          const dx = bh.pos.x - e.pos.x;
+          const dz = bh.pos.z - e.pos.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist < bh.radius && dist > 0.65) {
+            const pull = (1 - dist / bh.radius) * 10.5 * stepDt;
+            e.pos.x += (dx / dist) * pull;
+            e.pos.z += (dz / dist) * pull;
+            if (e.group) e.group.position.set(e.pos.x, e.pos.y + 0.35 * (1 - dist / bh.radius), e.pos.z);
+          }
+        }
+        if (bh.age >= bh.life) {
+          fxGroup.remove(bh.group);
+          bh.core.geometry.dispose(); bh.ring.geometry.dispose();
+          bh.coreMat.dispose(); bh.ringMat.dispose();
+          state.blackholes.splice(i, 1);
+          state.events.push({ type: 'EXPLOSION', pos: bh.pos, maxRadius: 8.5, heavy: true, label: '黑洞坍缩爆破' });
+          spawnTeslaRing(bh.pos, 0xc280ff, 5.2);
+          for (const e of state.enemies) {
+            if (e.state === 'DYING' || e.state === 'DEAD') continue;
+            
+            const d = e.pos.distanceTo(bh.pos);
+            if (d < 8.5) {
+              const dmg = Math.round(60 + 95 * (1 - d / 8.5));
+              const dir = e.pos.clone().sub(bh.pos).normalize();
+              applyEnemyDamage(e, dmg, false, e.pos.clone().add(new THREE.Vector3(0, 1.1, 0)), dir);
+            }
+          }
+        }
+      }
+    }
+    if (state.fireZones && state.fireZones.length) {
+      for (let i = state.fireZones.length - 1; i >= 0; i--) {
+        const fz = state.fireZones[i];
+        fz.age += stepDt;
+        fz.tick += stepDt;
+        fz.mat.opacity = Math.max(0, 0.62 * (1 - fz.age / fz.life));
+        if (Math.random() < 0.55) {
+          const ang = Math.random() * Math.PI * 2;
+          const r = Math.random() * fz.radius;
+          const fp = new THREE.Vector3(fz.pos.x + Math.cos(ang) * r, fz.pos.y + 0.15, fz.pos.z + Math.sin(ang) * r);
+          spawnParticles(fp, 1, { color: Math.random() < 0.5 ? 0xff6a1a : 0xffc238, sizeMin: 0.08, sizeMax: 0.18, spread: 0.8, up: 2.8, gravity: 1.5, lifeMin: 0.25, lifeMax: 0.5, opacity: 0.85 });
+        }
+        if (fz.tick >= 0.45) {
+          fz.tick = 0;
+          for (const e of state.enemies) {
+            if (e.state === 'DYING' || e.state === 'DEAD') continue;
+            
+            if (Math.hypot(e.pos.x - fz.pos.x, e.pos.z - fz.pos.z) < fz.radius) {
+              applyEnemyDamage(e, 14, false, e.pos.clone().add(new THREE.Vector3(0, 1.0, 0)), new THREE.Vector3(0, 1, 0));
+            }
+          }
+        }
+        if (fz.age >= fz.life) {
+          fxGroup.remove(fz.mesh);
+          fz.geo.dispose();
+          fz.mat.dispose();
+          state.fireZones.splice(i, 1);
+        }
+      }
+    }
+  }
 
   function cycleBowMode() {
     const idx = BOW_MODES.indexOf(state.weapon.bowMode || 'triple');
@@ -10240,20 +10567,7 @@ async function bootstrap() {
     if (rk.kind === 'arrow') {
       const center = new THREE.Vector3(boomPos.x, Math.max(0.35, boomPos.y), boomPos.z);
       if (rk.arrowType === 'explosive') {
-        state.events.push({ type: 'EXPLOSION', pos: center, maxRadius: 5.8, heavy: false, label: '烈焰爆炸箭' });
-        for (const e of state.enemies) {
-          if (e.state === 'DYING' || e.state === 'DEAD') continue;
-          
-          const d = e.pos.distanceTo(center);
-          if (d < 5.8) {
-            const dmg = Math.round(52 + 108 * (1 - d / 5.8));
-            const dir = e.pos.clone().sub(center).normalize();
-            applyEnemyDamage(e, dmg, false, e.pos.clone().add(new THREE.Vector3(0, 1.1, 0)), dir);
-          }
-        }
-        for (const b of world.barrels) {
-          if (!b.exploded && b.pos.distanceTo(center) < 5.2 && b.fuseTimer < 0) b.fuseTimer = 0.05;
-        }
+        spawnDelayedArrowBlast(center, rk.ownerTeam, rk.ownerMeta);
       } else if (rk.arrowType === 'frost') {
         spawnParticles(center, 22, { color: 0x62f0ff, sizeMin: 0.07, sizeMax: 0.16, spread: 5.2, up: 2.2, gravity: -4, lifeMin: 0.35, lifeMax: 0.7, opacity: 0.9 });
         spawnDynamicLight(center, 0x4ae8ff, 22, 14, 0.25);
@@ -10262,7 +10576,7 @@ async function bootstrap() {
           
           const d = e.pos.distanceTo(center);
           if (d < 6.0) {
-            e.freezeTimer = Math.max(e.freezeTimer || 0, e.archetype === 'boss' ? 1.5 : 2.8);
+            applyEnemyFreeze(e, 2.8);
             const dmg = Math.round(35 + 62 * (1 - d / 6.0));
             const dir = e.pos.clone().sub(center).normalize();
             applyEnemyDamage(e, dmg, false, e.pos.clone().add(new THREE.Vector3(0, 1.1, 0)), dir);
@@ -10270,7 +10584,11 @@ async function bootstrap() {
         }
       } else if (hitEnemy) {
         const hs = boomPos.y >= hitEnemy.pos.y + 1.38 * (hitEnemy.scale || 1);
-        const dmg = hs ? 135 : 68;
+        const nowT = performance.now();
+        if (hitEnemy._bowStamp && nowT - hitEnemy._bowStamp < 350) { hitEnemy._bowHits = (hitEnemy._bowHits || 1) + 1; } else { hitEnemy._bowHits = 1; }
+        hitEnemy._bowStamp = nowT;
+        let dmg = hs ? 135 : 68;
+        if (hitEnemy._bowHits === 2) { dmg += 48; spawnTeslaRing(boomPos, 0x3ef29c, 2.4); }
         applyEnemyDamage(hitEnemy, dmg, hs, boomPos, rk.vel.clone().normalize());
         spawnParticles(boomPos, 10, { color: 0x42f59e, sizeMin: 0.04, sizeMax: 0.09, spread: 3.0, up: 1.2, gravity: -8, lifeMin: 0.18, lifeMax: 0.35, opacity: 0.9 });
       }
@@ -10279,6 +10597,19 @@ async function bootstrap() {
 
   function detonateRocket(pos) {
     const center = new THREE.Vector3(pos.x, Math.max(0.45, pos.y), pos.z);
+    spawnTeslaRing(center, 0xff6a1a, 6.2);
+    spawnParticles(center, 26, { color: 0xff7a1a, sizeMin: 0.22, sizeMax: 0.48, spread: 3.6, up: 8.5, gravity: 1.2, lifeMin: 0.55, lifeMax: 1.15, opacity: 0.9 });
+    spawnParticles(center.clone().add(new THREE.Vector3(0, 2.2, 0)), 18, { color: 0x3b3532, sizeMin: 0.38, sizeMax: 0.78, spread: 4.8, up: 4.2, gravity: 0.8, lifeMin: 0.8, lifeMax: 1.4, opacity: 0.62 });
+    spawnFireZone(center, 5.2, 3.2);
+    const rjDist = state.player.pos.distanceTo(center);
+    if (rjDist < 6.8) {
+      const rjBoost = 1 - rjDist / 6.8;
+      const rjDir = state.player.pos.clone().sub(center).setY(0).normalize();
+      state.player.vel.y = Math.max(state.player.vel.y, 11.5 + 4.5 * rjBoost);
+      state.player.vel.x += rjDir.x * 8.5 * rjBoost;
+      state.player.vel.z += rjDir.z * 8.5 * rjBoost;
+      state.player.grounded = false;
+    }
     state.events.push({ type: 'EXPLOSION', pos: center, maxRadius: 11.0, heavy: true, label: '火箭弹引爆 // RPG DIRECT BLAST' });
 
     const blastRadius = 11.0;
@@ -10296,7 +10627,7 @@ async function bootstrap() {
     const pDist = state.player.pos.distanceTo(center);
     if (pDist < 6.0) {
       const falloff = 1 - pDist / 6.0;
-      const pDmg = Math.min(32, Math.round(8 + 24 * falloff));
+      const pDmg = Math.min(14, Math.round(4 + 10 * falloff));
       applyPlayerDamage(pDmg, center);
     }
 
@@ -11058,7 +11389,7 @@ async function bootstrap() {
 
     const parts = enemy.meshParts;
     const diff = getDifficultyDef();
-    if (enemy.freezeTimer > 0) enemy.freezeTimer = Math.max(0, enemy.freezeTimer - dt);
+    if (enemy.freezeTimer > 0) { enemy.freezeTimer = Math.max(0, enemy.freezeTimer - dt); if (enemy.freezeTimer <= 0) clearEnemyIceShell(enemy); }
       const spd = (enemy.speedMult || 1.0) * (enemy.freezeTimer > 0 ? 0.22 : 1.0);
     const burstCount = enemy.burstCount || 3;
 
@@ -11229,7 +11560,8 @@ async function bootstrap() {
           const indoor = getPlayerZone(state.player.pos, world) !== null;
           if (ev.weaponId === 'm870') {
             audio.playShotgunShot(indoor);
-            spawnTracer(ev.from, ev.to, 0xffe494);
+            spawnTracer(ev.from, ev.to, 0xff5a18);
+            spawnParticles(ev.from, 14, { color: 0xff6e1a, sizeMin: 0.04, sizeMax: 0.1, spread: 4.8, up: 1.5, gravity: -8, lifeMin: 0.14, lifeMax: 0.34, opacity: 0.96 });
           } else if (ev.weaponId === 'svd') {
             audio.playSniperShot(indoor);
             spawnTracer(ev.from, ev.to, 0xfff0c2);
@@ -11644,6 +11976,8 @@ async function bootstrap() {
       }
     }
 
+    updateSpecialZones(dt);
+
     for (let i = state.rockets.length - 1; i >= 0; i--) {
       const rk = state.rockets[i];
       rk.age += dt;
@@ -12050,7 +12384,10 @@ async function bootstrap() {
     for (const badge of ui.slotBadges) {
       badge.classList.toggle('active', Number(badge.dataset.slot) === w.activeSlot);
     }
-    ui.grenadeBadge.textContent = `[G] 手雷 x${w.grenades}`;
+    const gm = GRENADE_META[w.grenadeMode || 'frag'] || GRENADE_META.frag;
+    ui.grenadeBadge.textContent = `[G] ${gm.short} x${w.grenades} · [E]切`;
+    ui.grenadeBadge.style.borderColor = gm.color;
+    ui.grenadeBadge.style.color = gm.color;
     ui.grenadeBadge.classList.toggle('empty', w.grenades <= 0);
 
     const lowThresh = Math.max(2, Math.ceil(w.maxMag * 0.25));
@@ -12426,7 +12763,8 @@ async function bootstrap() {
     else if (e.code === 'Digit8' && state.mode === 'PLAYING') switchWeapon(8);
     else if (e.code === 'Digit9' && state.mode === 'PLAYING') switchWeapon(9);
     else if (e.code === 'KeyQ' && state.mode === 'PLAYING') switchWeapon(state.weapon.prevSlot);
-    else if (e.code === 'KeyE' && state.mode === 'PLAYING' && state.weapon.id === 'bow') { if (!e.repeat) cycleBowMode(); }
+    else if (e.code === 'KeyE' && state.mode === 'PLAYING') { if (!e.repeat) { if (state.weapon.id === 'bow') cycleBowMode(); else cycleGrenadeMode(); } }
+    else if (e.code === 'KeyH' && state.mode === 'PLAYING') { if (!e.repeat) cycleGrenadeMode(); }
     else if ((e.code === 'KeyF' || e.code === 'KeyE') && state.mode === 'PLAYING') {
       if (!e.repeat) state.weapon.ads = !state.weapon.ads;
     }

@@ -1338,6 +1338,217 @@
   #ammo-panel.fever {
     animation: feverPulse 0.75s ease-in-out infinite alternate;
   }
+
+  .menu-hero-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 12px 0 10px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    flex-wrap: wrap;
+  }
+
+  .summary-chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .summary-chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .summary-chip.accent {
+    border-color: rgba(166, 226, 70, 0.45);
+    color: var(--olive-glow, #c5f06a);
+    background: rgba(140, 210, 50, 0.1);
+  }
+
+  .pause-action-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 12px 0 10px;
+  }
+
+  .pause-action-bar.two-col {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .pause-action-bar .btn {
+    width: 100%;
+    padding: 10px 10px;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .modal-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin: 10px 0 12px;
+    padding: 4px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.34);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .modal-tab {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--sans, inherit);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    text-align: center;
+  }
+
+  .modal-tab:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .modal-tab.active {
+    color: var(--amber-bright, #ffd27d);
+    background: rgba(240, 168, 65, 0.16);
+    border-color: rgba(240, 168, 65, 0.48);
+  }
+
+  .tab-panel {
+    display: none;
+  }
+
+  .tab-panel.active {
+    display: block;
+  }
+
+
+  #missile-lock-hud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9;
+    overflow: hidden;
+  }
+
+  .missile-lock-box {
+    position: fixed;
+    width: 34px;
+    height: 34px;
+    margin-left: -17px;
+    margin-top: -17px;
+    border: 2px solid #ff4258;
+    transform: rotate(45deg);
+    box-shadow: 0 0 10px rgba(255, 66, 88, 0.75);
+    pointer-events: none;
+  }
+
+  .missile-lock-box::after {
+    content: attr(data-idx);
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-45deg);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: #ff6b7d;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    white-space: nowrap;
+  }
+
+
+  #bow-mode-hud {
+    position: fixed;
+    left: 50%;
+    bottom: 72px;
+    transform: translateX(-50%);
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(10, 14, 18, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    z-index: 12;
+  }
+
+  #bow-mode-hud.visible {
+    display: flex;
+  }
+
+  .bow-hud-hint {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--amber-bright, #ffd27d);
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(240, 168, 65, 0.18);
+    border: 1px solid rgba(240, 168, 65, 0.45);
+    white-space: nowrap;
+  }
+
+  .bow-mode-pill {
+    font-family: var(--sans, inherit);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: rgba(255, 255, 255, 0.55);
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+
+  .bow-mode-pill.active[data-bmode="triple"] {
+    color: #9effcc;
+    background: rgba(62, 242, 156, 0.22);
+    border-color: #3ef29c;
+    box-shadow: 0 0 10px rgba(62, 242, 156, 0.45);
+  }
+
+  .bow-mode-pill.active[data-bmode="explosive"] {
+    color: #ffd0b0;
+    background: rgba(255, 110, 44, 0.24);
+    border-color: #ff6e2c;
+    box-shadow: 0 0 10px rgba(255, 110, 44, 0.5);
+  }
+
+  .bow-mode-pill.active[data-bmode="frost"] {
+    color: #c2f8ff;
+    background: rgba(82, 232, 255, 0.22);
+    border-color: #52e8ff;
+    box-shadow: 0 0 10px rgba(82, 232, 255, 0.5);
+  }
+
+  .bow-mode-pill.active[data-bmode="thunder"] {
+    color: #e6ccff;
+    background: rgba(182, 120, 255, 0.24);
+    border-color: #b678ff;
+    box-shadow: 0 0 10px rgba(182, 120, 255, 0.5);
+  }
+
 </style>
 </head>
 <body>
@@ -1355,6 +1566,14 @@
     <div class="scope-dot"></div>
   </div>
 
+  <div id="missile-lock-hud"></div>
+  <div id="bow-mode-hud">
+    <span class="bow-hud-hint">[E] 切箭</span>
+    <span class="bow-mode-pill active" data-bmode="triple">五连散射</span>
+    <span class="bow-mode-pill" data-bmode="explosive">烈焰爆炸</span>
+    <span class="bow-mode-pill" data-bmode="frost">极寒冰冻</span>
+    <span class="bow-mode-pill" data-bmode="thunder">穿甲雷电</span>
+  </div>
   <div id="hud">
     <div id="minimap-wrap" class="hud-card">
       <div id="minimap-header">
@@ -1443,9 +1662,12 @@
         <span class="slot-badge" data-slot="2">[2] M870</span>
         <span class="slot-badge" data-slot="3">[3] SVD</span>
         <span class="slot-badge" data-slot="4">[4] 加特林</span>
-        <span class="slot-badge" data-slot="5">[5] 火箭炮</span>
+        <span class="slot-badge" data-slot="5">[5] 战术弓</span>
         <span class="slot-badge" data-slot="6">[6] 激光炮</span>
-        <span id="grenade-badge" class="slot-badge grenade">[G] 手雷 x3</span>
+        <span class="slot-badge" data-slot="7">[7] 火箭炮</span>
+        <span class="slot-badge" data-slot="8">[8] 追踪导弹</span>
+        <span class="slot-badge" data-slot="9">[9] 宙斯雷暴</span>
+        <span id="grenade-badge" class="slot-badge grenade" style="grid-column: 1 / -1;">[G] 手雷 x3</span>
       </div>
       <div id="weapon-meta">
         <span id="weapon-name">AK-47</span>
@@ -1460,56 +1682,73 @@
 
   <div id="menu-overlay" class="overlay active">
     <div class="modal-card">
-      <div class="badge">NEON FPS PRO v1.0.0 // TACTICAL MODS ARENA</div>
+      <div class="badge">NEON FPS PRO v1.0.0 // 9 MAPS × 9 THEMES × 9 WEAPONS</div>
       <h1>NEON FPS PRO <span class="ver-pill">v1.0.0</span></h1>
-      <p>零中断战地改装战术空投、Apex 战术滑铲跳、4.5m 双阶段护盾泰坦机甲 BOSS 与 X 键空袭/过载大招 — 9 张地图 × 9 套视觉风格实时热切换。</p>
-      <div class="controls-grid">
-        <div class="ctrl-row"><span>移动 / 冲刺 / 跳跃</span><span class="kbd">WASD / Shift / Space</span></div>
-        <div class="ctrl-row"><span>射击 / 开镜瞄准</span><span class="kbd">左键 / 右键或 F</span></div>
-        <div class="ctrl-row"><span>战术滑铲 / 滑铲跳</span><span class="kbd">Shift+C / 滑铲中 Space</span></div>
-        <div class="ctrl-row"><span>终极技能 / 切换大招</span><span class="kbd">X 释放 / V 切换</span></div>
-        <div class="ctrl-row"><span>武器 / 手雷 / 战地改装</span><span class="kbd">[1-6] / G / [7-9]</span></div>
-        <div class="ctrl-row"><span>热切换地图 / 风格</span><span class="kbd">[M] 地图 / [T] 风格</span></div>
-      </div>
-      <div class="theme-section">
-        <div class="theme-section-header">
-          <span>战术地图 MAP · 实时切换</span>
-          <span>9 MAPS</span>
+      <p>9 把特色武器（复合元素弓、蜂群追踪导弹、链式电弧枪）、Apex 滑铲跳、泰坦机甲 BOSS 与战地空投。</p>
+      <div class="menu-hero-bar">
+        <div id="menu-summary-bar" class="summary-chips">
+          <span class="summary-chip accent" id="sum-map">双塔要塞</span>
+          <span class="summary-chip" id="sum-theme">我的世界</span>
+          <span class="summary-chip" id="sum-diff">休闲</span>
+          <span class="summary-chip" id="sum-ult">轨道空袭</span>
         </div>
-        <div id="menu-map-grid" class="theme-grid"></div>
-      </div>
-      <div class="theme-section">
-        <div class="theme-section-header">
-          <span>视觉风格 THEME · 实时热切换</span>
-          <span>9 STYLES</span>
-        </div>
-        <div id="menu-theme-grid" class="theme-grid"></div>
-      </div>
-      <div class="diff-row">
-        <span class="diff-label">难度 DIFFICULTY</span>
-        <div class="diff-pills">
-          <button type="button" class="diff-pill active" data-diff="casual">休闲</button>
-          <button type="button" class="diff-pill" data-diff="standard">标准</button>
-          <button type="button" class="diff-pill" data-diff="hardcore">硬核</button>
-        </div>
-      </div>
-      <div class="diff-row">
-        <span class="diff-label">终极技能 ULTIMATE [X]</span>
-        <div class="diff-pills">
-          <button type="button" class="diff-pill ult-pill active" data-ult="airstrike">轨道空袭轰炸</button>
-          <button type="button" class="diff-pill ult-pill" data-ult="overdrive">超频子弹时间</button>
-        </div>
-      </div>
-      <div class="diff-row">
-        <span class="diff-label">帧率画质 QUALITY</span>
-        <div class="diff-pills">
-          <button type="button" class="diff-pill qual-pill" data-quality="fast">极速 1.0x</button>
-          <button type="button" class="diff-pill qual-pill active" data-quality="balanced">流畅 1.5x</button>
-          <button type="button" class="diff-pill qual-pill" data-quality="ultra">极清 2.0x</button>
-        </div>
-      </div>
-      <div class="btn-row">
         <button id="btn-play" class="btn">开始战斗 / PLAY</button>
+      </div>
+      <div class="modal-tabs">
+        <button type="button" class="modal-tab active" data-tab-group="menu" data-tab-target="menu-map">地图 & 难度</button>
+        <button type="button" class="modal-tab" data-tab-group="menu" data-tab-target="menu-style">风格 & 画质</button>
+        <button type="button" class="modal-tab" data-tab-group="menu" data-tab-target="menu-keys">按键说明</button>
+      </div>
+      <div class="tab-panel active" data-tab-group="menu" data-tab-panel="menu-map">
+        <div class="theme-section">
+          <div class="theme-section-header">
+            <span>战术地图 MAP · 实时切换</span>
+            <span>9 MAPS</span>
+          </div>
+          <div id="menu-map-grid" class="theme-grid"></div>
+        </div>
+        <div class="diff-row">
+          <span class="diff-label">难度 DIFFICULTY</span>
+          <div class="diff-pills">
+            <button type="button" class="diff-pill active" data-diff="casual">休闲</button>
+            <button type="button" class="diff-pill" data-diff="standard">标准</button>
+            <button type="button" class="diff-pill" data-diff="hardcore">硬核</button>
+          </div>
+        </div>
+        <div class="diff-row">
+          <span class="diff-label">终极技能 ULTIMATE [X]</span>
+          <div class="diff-pills">
+            <button type="button" class="diff-pill ult-pill active" data-ult="airstrike">轨道空袭轰炸</button>
+            <button type="button" class="diff-pill ult-pill" data-ult="overdrive">超频子弹时间</button>
+          </div>
+        </div>
+      </div>
+      <div class="tab-panel" data-tab-group="menu" data-tab-panel="menu-style">
+        <div class="theme-section">
+          <div class="theme-section-header">
+            <span>视觉风格 THEME · 实时热切换</span>
+            <span>9 STYLES</span>
+          </div>
+          <div id="menu-theme-grid" class="theme-grid"></div>
+        </div>
+        <div class="diff-row">
+          <span class="diff-label">帧率画质 QUALITY</span>
+          <div class="diff-pills">
+            <button type="button" class="diff-pill qual-pill" data-quality="fast">极速 1.0x</button>
+            <button type="button" class="diff-pill qual-pill active" data-quality="balanced">流畅 1.5x</button>
+            <button type="button" class="diff-pill qual-pill" data-quality="ultra">极清 2.0x</button>
+          </div>
+        </div>
+      </div>
+      <div class="tab-panel" data-tab-group="menu" data-tab-panel="menu-keys">
+        <div class="controls-grid">
+          <div class="ctrl-row"><span>移动 / 冲刺 / 跳跃</span><span class="kbd">WASD / Shift / Space</span></div>
+          <div class="ctrl-row"><span>射击 / 开镜瞄准</span><span class="kbd">左键 / 右键或 F</span></div>
+          <div class="ctrl-row"><span>战术滑铲 / 滑铲跳</span><span class="kbd">Shift+C / 滑铲中 Space</span></div>
+          <div class="ctrl-row"><span>终极技能 / 切换大招</span><span class="kbd">X 释放 / V 切换</span></div>
+          <div class="ctrl-row"><span>9 把武器 / 切箭矢 / 改装</span><span class="kbd">[1-9] / [E] 箭矢 / [F1-F3]</span></div>
+          <div class="ctrl-row"><span>热切换地图 / 风格 / BGM</span><span class="kbd">[M] 地图 / [T] 风格 / [B]</span></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1518,66 +1757,77 @@
     <div class="modal-card">
       <div class="badge">TACTICAL PAUSE // NEON FPS PRO v1.0.0</div>
       <h1>战斗已暂停</h1>
-      <div class="slider-row">
-        <span>鼠标灵敏度 Sensitivity</span>
-        <input id="sens-slider" type="range" min="0.4" max="2.4" step="0.1" value="1.0" />
-        <span id="sens-val">1.0x</span>
+      <div class="pause-action-bar">
+        <button id="btn-resume" class="btn">继续战斗</button>
+        <button id="btn-pause-restart" class="btn secondary">重新开始</button>
+        <button id="btn-pause-menu" class="btn secondary">返回主菜单</button>
       </div>
-      <div class="slider-row" style="align-items:flex-start;">
-        <span style="padding-top:4px;white-space:nowrap;">背景音乐 BGM [B]</span>
-        <div id="bgm-pills" class="diff-pills" style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;flex:1;max-width:340px;">
-          <button type="button" class="diff-pill bgm-pill" data-bgm="lofi" style="padding:4px 6px;font-size:11px;">深夜 Lo-Fi</button>
-          <button type="button" class="diff-pill bgm-pill" data-bgm="piano" style="padding:4px 6px;font-size:11px;">治愈钢琴</button>
-          <button type="button" class="diff-pill bgm-pill" data-bgm="zen" style="padding:4px 6px;font-size:11px;">禅意古筝</button>
-          <button type="button" class="diff-pill bgm-pill" data-bgm="bossa" style="padding:4px 6px;font-size:11px;">慵懒波萨</button>
-          <button type="button" class="diff-pill bgm-pill" data-bgm="musicbox" style="padding:4px 6px;font-size:11px;">温柔八音盒</button>
-          <button type="button" class="diff-pill bgm-pill" data-bgm="ocean" style="padding:4px 6px;font-size:11px;">深海冥想</button>
-          <button type="button" class="diff-pill bgm-pill" data-bgm="guitar" style="padding:4px 6px;font-size:11px;">木吉他</button>
-          <button type="button" class="diff-pill bgm-pill" data-bgm="retro" style="padding:4px 6px;font-size:11px;">轻快街机</button>
-          <button type="button" class="diff-pill bgm-pill" data-bgm="off" style="padding:4px 6px;font-size:11px;">关闭静音</button>
+      <div class="modal-tabs">
+        <button type="button" class="modal-tab active" data-tab-group="pause" data-tab-target="pause-gen">常用设置</button>
+        <button type="button" class="modal-tab" data-tab-group="pause" data-tab-target="pause-map">切换地图</button>
+        <button type="button" class="modal-tab" data-tab-group="pause" data-tab-target="pause-style">切换风格</button>
+      </div>
+      <div class="tab-panel active" data-tab-group="pause" data-tab-panel="pause-gen">
+        <div class="slider-row">
+          <span>鼠标灵敏度 Sensitivity</span>
+          <input id="sens-slider" type="range" min="0.4" max="2.4" step="0.1" value="1.0" />
+          <span id="sens-val">1.0x</span>
+        </div>
+        <div class="slider-row" style="align-items:flex-start;">
+          <span style="padding-top:4px;white-space:nowrap;">背景音乐 BGM [B]</span>
+          <div id="bgm-pills" class="diff-pills" style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;flex:1;max-width:340px;">
+            <button type="button" class="diff-pill bgm-pill" data-bgm="lofi" style="padding:4px 6px;font-size:11px;">深夜 Lo-Fi</button>
+            <button type="button" class="diff-pill bgm-pill" data-bgm="piano" style="padding:4px 6px;font-size:11px;">治愈钢琴</button>
+            <button type="button" class="diff-pill bgm-pill" data-bgm="zen" style="padding:4px 6px;font-size:11px;">禅意古筝</button>
+            <button type="button" class="diff-pill bgm-pill" data-bgm="bossa" style="padding:4px 6px;font-size:11px;">慵懒波萨</button>
+            <button type="button" class="diff-pill bgm-pill" data-bgm="musicbox" style="padding:4px 6px;font-size:11px;">温柔八音盒</button>
+            <button type="button" class="diff-pill bgm-pill" data-bgm="ocean" style="padding:4px 6px;font-size:11px;">深海冥想</button>
+            <button type="button" class="diff-pill bgm-pill" data-bgm="guitar" style="padding:4px 6px;font-size:11px;">木吉他</button>
+            <button type="button" class="diff-pill bgm-pill" data-bgm="retro" style="padding:4px 6px;font-size:11px;">轻快街机</button>
+            <button type="button" class="diff-pill bgm-pill" data-bgm="off" style="padding:4px 6px;font-size:11px;">关闭静音</button>
+          </div>
+        </div>
+        <div class="diff-row">
+          <span class="diff-label">难度 DIFFICULTY</span>
+          <div class="diff-pills">
+            <button type="button" class="diff-pill active" data-diff="casual">休闲</button>
+            <button type="button" class="diff-pill" data-diff="standard">标准</button>
+            <button type="button" class="diff-pill" data-diff="hardcore">硬核</button>
+          </div>
+        </div>
+        <div class="diff-row">
+          <span class="diff-label">终极技能 ULTIMATE [X]</span>
+          <div class="diff-pills">
+            <button type="button" class="diff-pill ult-pill active" data-ult="airstrike">空袭轰炸</button>
+            <button type="button" class="diff-pill ult-pill" data-ult="overdrive">过载子弹时间</button>
+          </div>
+        </div>
+        <div class="diff-row">
+          <span class="diff-label">帧率画质 QUALITY</span>
+          <div class="diff-pills">
+            <button type="button" class="diff-pill qual-pill" data-quality="fast">极速 1.0x</button>
+            <button type="button" class="diff-pill qual-pill active" data-quality="balanced">流畅 1.5x</button>
+            <button type="button" class="diff-pill qual-pill" data-quality="ultra">极清 2.0x</button>
+          </div>
         </div>
       </div>
-      <div class="diff-row">
-        <span class="diff-label">难度 DIFFICULTY</span>
-        <div class="diff-pills">
-          <button type="button" class="diff-pill active" data-diff="casual">休闲</button>
-          <button type="button" class="diff-pill" data-diff="standard">标准</button>
-          <button type="button" class="diff-pill" data-diff="hardcore">硬核</button>
+      <div class="tab-panel" data-tab-group="pause" data-tab-panel="pause-map">
+        <div class="theme-section">
+          <div class="theme-section-header">
+            <span>战术地图 MAP · [M] 切换</span>
+            <span>LIVE SWAP</span>
+          </div>
+          <div id="pause-map-grid" class="theme-grid"></div>
         </div>
       </div>
-      <div class="diff-row">
-        <span class="diff-label">终极技能 ULTIMATE [X]</span>
-        <div class="diff-pills">
-          <button type="button" class="diff-pill ult-pill active" data-ult="airstrike">空袭轰炸</button>
-          <button type="button" class="diff-pill ult-pill" data-ult="overdrive">过载子弹时间</button>
+      <div class="tab-panel" data-tab-group="pause" data-tab-panel="pause-style">
+        <div class="theme-section">
+          <div class="theme-section-header">
+            <span>视觉风格 THEME · [T] 切换</span>
+            <span>LIVE SWAP</span>
+          </div>
+          <div id="pause-theme-grid" class="theme-grid"></div>
         </div>
-      </div>
-      <div class="diff-row">
-        <span class="diff-label">帧率画质 QUALITY</span>
-        <div class="diff-pills">
-          <button type="button" class="diff-pill qual-pill" data-quality="fast">极速 1.0x</button>
-          <button type="button" class="diff-pill qual-pill active" data-quality="balanced">流畅 1.5x</button>
-          <button type="button" class="diff-pill qual-pill" data-quality="ultra">极清 2.0x</button>
-        </div>
-      </div>
-      <div class="theme-section">
-        <div class="theme-section-header">
-          <span>战术地图 MAP · [M] 切换</span>
-          <span>LIVE SWAP</span>
-        </div>
-        <div id="pause-map-grid" class="theme-grid"></div>
-      </div>
-      <div class="theme-section">
-        <div class="theme-section-header">
-          <span>视觉风格 THEME · [T] 切换</span>
-          <span>LIVE SWAP</span>
-        </div>
-        <div id="pause-theme-grid" class="theme-grid"></div>
-      </div>
-      <div class="btn-row">
-        <button id="btn-resume" class="btn">继续战斗 / RESUME</button>
-        <button id="btn-pause-restart" class="btn secondary">重新开始 / RESTART</button>
-        <button id="btn-pause-menu" class="btn secondary">返回主菜单 / MAIN MENU</button>
       </div>
     </div>
   </div>
@@ -5344,6 +5594,114 @@ class AudioEngine {
     boost.stop(t + 0.46);
   }
 
+
+  playBowShot(arrowType = 'triple') {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    const baseF = arrowType === 'frost' ? 520 : arrowType === 'thunder' ? 680 : arrowType === 'explosive' ? 280 : 340;
+    osc.frequency.setValueAtTime(baseF, t);
+    osc.frequency.exponentialRampToValueAtTime(110, t + 0.14);
+    g.gain.setValueAtTime(0.32, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+    osc.connect(g).connect(this.master);
+    osc.start(t);
+    osc.stop(t + 0.17);
+    if (arrowType === 'frost' || arrowType === 'thunder') {
+      const hi = ctx.createOscillator();
+      const hg = ctx.createGain();
+      hi.type = arrowType === 'frost' ? 'sine' : 'sawtooth';
+      hi.frequency.setValueAtTime(arrowType === 'frost' ? 1760 : 1420, t);
+      hi.frequency.exponentialRampToValueAtTime(arrowType === 'frost' ? 2400 : 420, t + 0.12);
+      hg.gain.setValueAtTime(0.14, t);
+      hg.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+      hi.connect(hg).connect(this.master);
+      hi.start(t);
+      hi.stop(t + 0.15);
+    }
+  }
+
+  playMissileSwarm(count = 3) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const n = Math.max(1, Math.min(5, count));
+    for (let i = 0; i < n; i++) {
+      const t = ctx.currentTime + i * 0.055;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(320 + i * 35, t);
+      o.frequency.exponentialRampToValueAtTime(95, t + 0.22);
+      g.gain.setValueAtTime(0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      o.connect(g).connect(this.drive);
+      o.start(t);
+      o.stop(t + 0.25);
+    }
+  }
+
+  playTeslaShot() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const sub = ctx.createOscillator();
+    const sg = ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(145, t);
+    sub.frequency.exponentialRampToValueAtTime(34, t + 0.34);
+    sg.gain.setValueAtTime(0.55, t);
+    sg.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+    sub.connect(sg).connect(this.master);
+    sub.start(t);
+    sub.stop(t + 0.4);
+    const roar = ctx.createOscillator();
+    const rg = ctx.createGain();
+    roar.type = 'sawtooth';
+    roar.frequency.setValueAtTime(520, t);
+    roar.frequency.setValueAtTime(1280, t + 0.03);
+    roar.frequency.setValueAtTime(760, t + 0.07);
+    roar.frequency.exponentialRampToValueAtTime(120, t + 0.28);
+    rg.gain.setValueAtTime(0.32, t);
+    rg.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    roar.connect(rg).connect(this.drive);
+    this.sendReverb(rg, 0.55);
+    roar.start(t);
+    roar.stop(t + 0.32);
+    if (this.noiseBuf) {
+      const n = ctx.createBufferSource();
+      n.buffer = this.noiseBuf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(2400, t);
+      bp.Q.value = 1.4;
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.28, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      n.connect(bp).connect(ng).connect(this.master);
+      this.sendReverb(ng, 0.48);
+      n.start(t);
+      n.stop(t + 0.26);
+    }
+  }
+
+  playLockBeep(idx = 1) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(760 + idx * 120, t);
+    g.gain.setValueAtTime(0.09, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
+    o.connect(g).connect(this.master);
+    o.start(t);
+    o.stop(t + 0.06);
+  }
+
   playLaserShot() {
     const ctx = this.ensure();
     if (!ctx) return;
@@ -8186,6 +8544,201 @@ function buildAK47Viewmodel(THREE, mats) {
   };
 }
 
+function buildBowViewmodel(THREE, mats) {
+  const root = new THREE.Group();
+  const gun = new THREE.Group();
+  gun.rotation.z = 0.22;
+  root.add(gun);
+  const themedMeshes = [];
+  const addPart = (geo, matKey, x, y, z, rx = 0, ry = 0, rz = 0, parent = gun) => {
+    const m = new THREE.Mesh(geo, mats[matKey]);
+    m.position.set(x, y, z);
+    m.rotation.set(rx, ry, rz);
+    parent.add(m);
+    themedMeshes.push({ mesh: m, matKey });
+    return m;
+  };
+  addPart(new THREE.BoxGeometry(0.026, 0.24, 0.042), 'akDarkMetal', 0, 0, -0.18);
+  addPart(new THREE.BoxGeometry(0.018, 0.26, 0.032), 'akMetal', 0, 0.21, -0.14, 0.34);
+  addPart(new THREE.BoxGeometry(0.018, 0.26, 0.032), 'akMetal', 0, -0.21, -0.14, -0.34);
+  addPart(new THREE.CylinderGeometry(0.034, 0.034, 0.016, 12), 'rustedSteel', 0, 0.33, -0.09, 0, 0, Math.PI / 2);
+  addPart(new THREE.CylinderGeometry(0.034, 0.034, 0.016, 12), 'rustedSteel', 0, -0.33, -0.09, 0, 0, Math.PI / 2);
+  const stringMat = new THREE.MeshBasicMaterial({ color: 0xb8f6ff });
+  const strMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.0025, 0.0025, 0.64, 6), stringMat);
+  strMesh.position.set(0, 0, -0.08);
+  gun.add(strMesh);
+  const boltGroup = new THREE.Group();
+  boltGroup.position.set(0, 0.015, -0.12);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.56, 6), mats.akMetal);
+  shaft.rotation.x = Math.PI / 2;
+  shaft.position.set(0, 0, -0.14);
+  boltGroup.add(shaft);
+  const tipMat = new THREE.MeshStandardMaterial({ color: 0x3ef29c, emissive: 0x22e88a, emissiveIntensity: 1.6, roughness: 0.2 });
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.068, 6), tipMat);
+  tip.rotation.x = -Math.PI / 2;
+  tip.position.set(0, 0, -0.44);
+  boltGroup.add(tip);
+  gun.add(boltGroup);
+  const magGroup = new THREE.Group();
+  magGroup.position.set(0.04, -0.1, -0.16);
+  gun.add(magGroup);
+  const flashGroup = new THREE.Group();
+  flashGroup.position.set(0, 0.015, -0.58);
+  const flashCore = new THREE.Mesh(
+    new THREE.SphereGeometry(0.035, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0x6bffbe, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending })
+  );
+  flashGroup.add(flashCore);
+  flashGroup.visible = false;
+  gun.add(flashGroup);
+  const ejectAnchor = new THREE.Object3D();
+  ejectAnchor.position.set(0.04, 0.02, -0.1);
+  gun.add(ejectAnchor);
+  const muzzleAnchor = new THREE.Object3D();
+  muzzleAnchor.position.set(0, 0.015, -0.56);
+  gun.add(muzzleAnchor);
+  root.position.set(0.22, -0.18, -0.44);
+  root.visible = false;
+  return {
+    root, gun, boltGroup, boltRestZ: -0.12, magGroup, magRestY: -0.1, pumpGroup: null,
+    tipMat, flashGroup, ejectAnchor, muzzleAnchor, themedMeshes,
+    basePos: { x: 0.22, y: -0.18, z: -0.44 },
+    adsPos: { x: 0.04, y: -0.11, z: -0.38 },
+  };
+}
+
+function buildMissileViewmodel(THREE, mats) {
+  const root = new THREE.Group();
+  const gun = new THREE.Group();
+  root.add(gun);
+  const themedMeshes = [];
+  const addPart = (geo, matKey, x, y, z, rx = 0, ry = 0, rz = 0, parent = gun) => {
+    const m = new THREE.Mesh(geo, mats[matKey]);
+    m.position.set(x, y, z);
+    m.rotation.set(rx, ry, rz);
+    parent.add(m);
+    themedMeshes.push({ mesh: m, matKey });
+    return m;
+  };
+  addPart(new THREE.BoxGeometry(0.155, 0.135, 0.62), 'akDarkMetal', 0, 0.02, -0.16);
+  addPart(new THREE.BoxGeometry(0.168, 0.024, 0.64), 'akMetal', 0, 0.088, -0.16);
+  addPart(new THREE.BoxGeometry(0.04, 0.11, 0.052), 'akMetal', 0, -0.095, -0.02, 0.22);
+  const podTipMat = new THREE.MeshStandardMaterial({ color: 0xff5a2c, emissive: 0xff3b18, emissiveIntensity: 1.4, roughness: 0.25 });
+  const tubes = [[-0.042, 0.048], [0.042, 0.048], [0, 0.02], [-0.042, -0.012], [0.042, -0.012]];
+  for (const [tx, ty] of tubes) {
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.05, 8), podTipMat);
+    tip.rotation.x = -Math.PI / 2;
+    tip.position.set(tx, ty, -0.49);
+    gun.add(tip);
+  }
+  const sensorMat = new THREE.MeshBasicMaterial({ color: 0xff4252 });
+  const sensor = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.028, 0.06), sensorMat);
+  sensor.position.set(-0.085, 0.045, -0.32);
+  gun.add(sensor);
+  const boltGroup = new THREE.Group();
+  boltGroup.position.set(0, 0.09, -0.14);
+  gun.add(boltGroup);
+  const magGroup = new THREE.Group();
+  magGroup.position.set(0, -0.04, -0.2);
+  gun.add(magGroup);
+  const flashGroup = new THREE.Group();
+  flashGroup.position.set(0, 0.02, -0.54);
+  const flashCore = new THREE.Mesh(
+    new THREE.SphereGeometry(0.065, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffaa3c, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending })
+  );
+  flashGroup.add(flashCore);
+  flashGroup.visible = false;
+  gun.add(flashGroup);
+  const ejectAnchor = new THREE.Object3D();
+  ejectAnchor.position.set(0.08, 0.02, 0.12);
+  gun.add(ejectAnchor);
+  const muzzleAnchor = new THREE.Object3D();
+  muzzleAnchor.position.set(0, 0.02, -0.54);
+  gun.add(muzzleAnchor);
+  root.position.set(0.28, -0.22, -0.44);
+  root.visible = false;
+  return {
+    root, gun, boltGroup, boltRestZ: -0.14, magGroup, magRestY: -0.04, pumpGroup: null,
+    flashGroup, ejectAnchor, muzzleAnchor, themedMeshes,
+    basePos: { x: 0.28, y: -0.22, z: -0.44 },
+    adsPos: { x: 0.05, y: -0.14, z: -0.36 },
+  };
+}
+
+function buildTeslaViewmodel(THREE, mats) {
+  const root = new THREE.Group();
+  const gun = new THREE.Group();
+  root.add(gun);
+  const themedMeshes = [];
+  const addPart = (geo, matKey, x, y, z, rx = 0, ry = 0, rz = 0, parent = gun) => {
+    const m = new THREE.Mesh(geo, mats[matKey]);
+    m.position.set(x, y, z);
+    m.rotation.set(rx, ry, rz);
+    parent.add(m);
+    themedMeshes.push({ mesh: m, matKey });
+    return m;
+  };
+  addPart(new THREE.BoxGeometry(0.115, 0.125, 0.44), 'akDarkMetal', 0, 0, -0.02);
+  addPart(new THREE.BoxGeometry(0.132, 0.044, 0.36), 'akMetal', 0, 0.056, -0.08);
+  addPart(new THREE.BoxGeometry(0.044, 0.12, 0.054), 'akMetal', 0, -0.095, 0.1, 0.26);
+  addPart(new THREE.BoxGeometry(0.028, 0.032, 0.72), 'akMetal', -0.052, 0.034, -0.48);
+  addPart(new THREE.BoxGeometry(0.028, 0.032, 0.72), 'akMetal', 0.052, 0.034, -0.48);
+  addPart(new THREE.BoxGeometry(0.024, 0.028, 0.66), 'akDarkMetal', 0, -0.036, -0.45);
+  const coilMat = new THREE.MeshStandardMaterial({ color: 0xb682ff, emissive: 0x7c4dff, emissiveIntensity: 2.2, roughness: 0.12 });
+  const cyanMat = new THREE.MeshStandardMaterial({ color: 0x62f2ff, emissive: 0x1ee6ff, emissiveIntensity: 2.0, roughness: 0.12 });
+  [-0.22, -0.34, -0.46, -0.58, -0.70].forEach((zPos, i) => {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.052 - i * 0.002, 0.009, 8, 18), i % 2 === 0 ? coilMat : cyanMat);
+    ring.position.set(0, 0.012, zPos);
+    gun.add(ring);
+  });
+  const coreOrb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.044, 1), new THREE.MeshBasicMaterial({ color: 0xe6fbff }));
+  coreOrb.position.set(0, 0.014, -0.78);
+  gun.add(coreOrb);
+  const coreHalo = new THREE.Mesh(
+    new THREE.SphereGeometry(0.068, 10, 10),
+    new THREE.MeshBasicMaterial({ color: 0x9b66ff, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  coreHalo.position.set(0, 0.014, -0.78);
+  gun.add(coreHalo);
+  const boltGroup = new THREE.Group();
+  boltGroup.position.set(0, 0.072, -0.14);
+  gun.add(boltGroup);
+  const magGroup = new THREE.Group();
+  magGroup.position.set(0, -0.06, -0.08);
+  addPart(new THREE.BoxGeometry(0.068, 0.105, 0.095), 'akDarkMetal', 0, -0.035, 0, 0, 0, 0, magGroup);
+  gun.add(magGroup);
+  const flashGroup = new THREE.Group();
+  flashGroup.position.set(0, 0.014, -0.86);
+  const flashMat = new THREE.MeshBasicMaterial({ color: 0xa682ff, transparent: true, opacity: 0.94, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+  for (let i = 0; i < 4; i++) {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.085), flashMat);
+    p.rotation.z = (i * Math.PI) / 4;
+    flashGroup.add(p);
+  }
+  const flashCore = new THREE.Mesh(
+    new THREE.SphereGeometry(0.095, 10, 10),
+    new THREE.MeshBasicMaterial({ color: 0xe8fbff, transparent: true, opacity: 0.98, blending: THREE.AdditiveBlending })
+  );
+  flashGroup.add(flashCore);
+  flashGroup.visible = false;
+  gun.add(flashGroup);
+  const ejectAnchor = new THREE.Object3D();
+  ejectAnchor.position.set(0.06, 0.02, -0.04);
+  gun.add(ejectAnchor);
+  const muzzleAnchor = new THREE.Object3D();
+  muzzleAnchor.position.set(0, 0.014, -0.84);
+  gun.add(muzzleAnchor);
+  root.position.set(0.28, -0.24, -0.46);
+  root.visible = false;
+  return {
+    root, gun, boltGroup, boltRestZ: -0.14, magGroup, magRestY: -0.06, pumpGroup: null,
+    coilMat, flashGroup, ejectAnchor, muzzleAnchor, themedMeshes,
+    basePos: { x: 0.28, y: -0.24, z: -0.46 },
+    adsPos: { x: 0.02, y: -0.15, z: -0.38 },
+  };
+}
+
 function buildM870Viewmodel(THREE, mats) {
   const root = new THREE.Group();
   const gun = new THREE.Group();
@@ -9394,14 +9947,24 @@ async function bootstrap() {
     standard: { id: 'standard', label: '标准', enemyDmg: 6, enemySpread: 0.11, enemyFireInterval: 0.30, shieldRegenDelay: 4.0, shieldRegenRate: 14, dropChance: 0.45, enemyHpScale: 1.0 },
     hardcore: { id: 'hardcore', label: '硬核', enemyDmg: 10, enemySpread: 0.075, enemyFireInterval: 0.21, shieldRegenDelay: 5.5, shieldRegenRate: 8, dropChance: 0.30, enemyHpScale: 1.25 },
   });
-  const WEAPON_SLOTS = ['ak47', 'm870', 'svd', 'minigun', 'rpg', 'laser'];
+  const BOW_MODES = ['triple', 'explosive', 'frost', 'thunder'];
+  const BOW_MODE_META = Object.freeze({
+    triple: { label: '五连星瀑散射箭', short: '五连散射', color: 0x3ef29c },
+    explosive: { label: '烈焰爆炸箭', short: '烈焰爆炸', color: 0xff6e2c },
+    frost: { label: '极寒冰冻箭', short: '极寒冰冻', color: 0x52e8ff },
+    thunder: { label: '穿甲雷电箭', short: '穿甲雷电', color: 0xb678ff },
+  });
+  const WEAPON_SLOTS = ['ak47', 'm870', 'svd', 'minigun', 'bow', 'laser', 'rpg', 'missile', 'tesla'];
   const WEAPON_DEFS = Object.freeze({
     ak47: { id: 'ak47', slot: 1, name: 'AK-47', sub: '7.62MM AUTO', auto: true, fireInterval: 0.10, pellets: 1, bodyDmg: 34, headDmg: 85, maxMag: 30, startReserve: 150, maxReserve: 240, reloadDuration: 2.1, hipSpread: 0.008, adsSpread: 0.002, adsFov: 56, recoilPitch: 0.020, recoilYaw: 0.013, hasScope: false },
     m870: { id: 'm870', slot: 2, name: 'M870 霰弹枪', sub: '12G PUMP', auto: false, fireInterval: 0.76, pellets: 8, bodyDmg: 18, headDmg: 34, maxMag: 8, startReserve: 40, maxReserve: 64, reloadDuration: 2.2, hipSpread: 0.056, adsSpread: 0.036, adsFov: 62, recoilPitch: 0.055, recoilYaw: 0.022, hasScope: false },
     svd: { id: 'svd', slot: 3, name: 'SVD 狙击枪', sub: '7.62x54R SCOPE', auto: false, fireInterval: 0.85, pellets: 1, bodyDmg: 150, headDmg: 320, maxMag: 10, startReserve: 40, maxReserve: 60, reloadDuration: 2.3, hipSpread: 0.016, adsSpread: 0, adsFov: 26, recoilPitch: 0.048, recoilYaw: 0.010, hasScope: true },
     minigun: { id: 'minigun', slot: 4, name: 'M134 加特林', sub: '7.62 ROTARY', auto: true, fireInterval: 0.055, pellets: 1, bodyDmg: 18, headDmg: 36, maxMag: 150, startReserve: 450, maxReserve: 600, reloadDuration: 3.0, hipSpread: 0.025, adsSpread: 0.013, adsFov: 60, recoilPitch: 0.0085, recoilYaw: 0.011, hasScope: false },
-    rpg: { id: 'rpg', slot: 5, name: 'RPG-7 火箭炮', sub: '85MM HE ROCKET', auto: false, fireInterval: 1.35, pellets: 1, bodyDmg: 240, headDmg: 240, maxMag: 1, startReserve: 8, maxReserve: 12, reloadDuration: 2.1, hipSpread: 0.004, adsSpread: 0.001, adsFov: 56, recoilPitch: 0.075, recoilYaw: 0.015, hasScope: false, projectile: 'rocket' },
+    bow: { id: 'bow', slot: 5, name: '复合战术弓', sub: '三连散射 · [E]切箭', auto: false, fireInterval: 0.42, pellets: 1, bodyDmg: 68, headDmg: 135, maxMag: 12, startReserve: 48, maxReserve: 72, reloadDuration: 1.5, hipSpread: 0.004, adsSpread: 0.001, adsFov: 52, recoilPitch: 0.016, recoilYaw: 0.004, hasScope: false, projectile: 'bow' },
     laser: { id: 'laser', slot: 6, name: 'X-09 激光炮', sub: 'PLASMA BEAM', auto: true, fireInterval: 0.14, pellets: 1, bodyDmg: 46, headDmg: 98, maxMag: 40, startReserve: 160, maxReserve: 240, reloadDuration: 2.0, hipSpread: 0.004, adsSpread: 0.0005, adsFov: 52, recoilPitch: 0.010, recoilYaw: 0.005, hasScope: false, projectile: 'laser' },
+    rpg: { id: 'rpg', slot: 7, name: 'RPG-7 火箭炮', sub: '85MM HE ROCKET', auto: false, fireInterval: 1.35, pellets: 1, bodyDmg: 240, headDmg: 240, maxMag: 1, startReserve: 8, maxReserve: 12, reloadDuration: 2.1, hipSpread: 0.004, adsSpread: 0.001, adsFov: 56, recoilPitch: 0.075, recoilYaw: 0.015, hasScope: false, projectile: 'rocket' },
+    missile: { id: 'missile', slot: 8, name: '蜂群追踪导弹', sub: '1-5 自动锁定齐射', auto: false, fireInterval: 0.92, pellets: 1, bodyDmg: 115, headDmg: 115, maxMag: 5, startReserve: 25, maxReserve: 45, reloadDuration: 2.4, hipSpread: 0.01, adsSpread: 0.005, adsFov: 56, recoilPitch: 0.042, recoilYaw: 0.014, hasScope: false, projectile: 'missile' },
+    tesla: { id: 'tesla', slot: 9, name: '宙斯雷暴炮', sub: '天罚落雷 · 5连锁电弧', auto: true, fireInterval: 0.22, pellets: 1, bodyDmg: 58, headDmg: 112, maxMag: 36, startReserve: 144, maxReserve: 216, reloadDuration: 2.2, hipSpread: 0.006, adsSpread: 0.002, adsFov: 55, recoilPitch: 0.022, recoilYaw: 0.010, hasScope: false, projectile: 'tesla' },
   });
   const ENEMY_ARCHETYPES = Object.freeze({
     rifleman: { id: 'rifleman', label: '步枪手', hpMult: 1.0, speedMult: 1.0, scale: 1.0, armorHex: 0x383e36, visorHex: 0xaa3020, visorIntensity: 0.65, burstCount: 3, dmgMult: 1.0 },
@@ -9477,8 +10040,11 @@ async function bootstrap() {
     m870: 0xffaa3d,
     svd: 0xffcc66,
     minigun: 0xffb444,
-    rpg: 0xff8224,
+    bow: 0x3ef29c,
     laser: 0x28eeff,
+    rpg: 0xff8224,
+    missile: 0xff5a2c,
+    tesla: 0x9b72ff,
   });
   const playerMuzzleLight = new THREE.PointLight(0xffb84d, 0, 14, 2.0);
   playerMuzzleLight.position.set(0.18, -0.14, -0.82);
@@ -9493,8 +10059,11 @@ async function bootstrap() {
     m870: buildM870Viewmodel(THREE, mats),
     svd: buildSVDViewmodel(THREE, mats),
     minigun: buildMinigunViewmodel(THREE, mats),
-    rpg: buildRPGViewmodel(THREE, mats),
+    bow: buildBowViewmodel(THREE, mats),
     laser: buildLaserViewmodel(THREE, mats),
+    rpg: buildRPGViewmodel(THREE, mats),
+    missile: buildMissileViewmodel(THREE, mats),
+    tesla: buildTeslaViewmodel(THREE, mats),
   };
   for (const key of WEAPON_SLOTS) {
     weaponRig.add(weaponModels[key].root);
@@ -9647,8 +10216,11 @@ async function bootstrap() {
         m870: { mag: WEAPON_DEFS.m870.maxMag, reserve: WEAPON_DEFS.m870.startReserve },
         svd: { mag: WEAPON_DEFS.svd.maxMag, reserve: WEAPON_DEFS.svd.startReserve },
         minigun: { mag: WEAPON_DEFS.minigun.maxMag, reserve: WEAPON_DEFS.minigun.startReserve },
-        rpg: { mag: WEAPON_DEFS.rpg.maxMag, reserve: WEAPON_DEFS.rpg.startReserve },
+        bow: { mag: WEAPON_DEFS.bow.maxMag, reserve: WEAPON_DEFS.bow.startReserve },
         laser: { mag: WEAPON_DEFS.laser.maxMag, reserve: WEAPON_DEFS.laser.startReserve },
+        rpg: { mag: WEAPON_DEFS.rpg.maxMag, reserve: WEAPON_DEFS.rpg.startReserve },
+        missile: { mag: WEAPON_DEFS.missile.maxMag, reserve: WEAPON_DEFS.missile.startReserve },
+        tesla: { mag: WEAPON_DEFS.tesla.maxMag, reserve: WEAPON_DEFS.tesla.startReserve },
       },
       state: WEAPON_STATE.READY,
       mag: WEAPON_DEFS.ak47.maxMag,
@@ -9786,6 +10358,7 @@ async function bootstrap() {
   };
 
   function syncMapUI(mapDef) {
+    if (typeof syncMenuSummary === 'function') syncMenuSummary();
     if (ui.hudMapName) ui.hudMapName.textContent = mapDef.name;
     for (const card of ui.mapCards) {
       card.classList.toggle('active', card.dataset.map === mapDef.id);
@@ -9793,6 +10366,7 @@ async function bootstrap() {
   }
 
   function syncThemeUI(theme) {
+    if (typeof syncMenuSummary === 'function') syncMenuSummary();
     const rootStyle = document.documentElement.style;
     rootStyle.setProperty('--amber', theme.accent);
     rootStyle.setProperty('--amber-bright', theme.accentBright);
@@ -10769,7 +11343,7 @@ async function bootstrap() {
       btn.style.setProperty('--mod-accent', perk.accent);
       btn.title = perk.desc;
       btn.innerHTML =
-        `<div class="airdrop-slot-head"><span class="airdrop-key">[${idx + 7}]</span><span>${perk.icon}</span><span class="airdrop-name">${perk.name}</span></div>` +
+        `<div class="airdrop-slot-head"><span class="airdrop-key">[F${idx + 1}]</span><span>${perk.icon}</span><span class="airdrop-name">${perk.name}</span></div>` +
         `<div class="airdrop-sub">${perk.shortDesc}</div>`;
       btn.addEventListener('click', () => {
         pickPerk(idx);
@@ -11094,8 +11668,11 @@ async function bootstrap() {
       m870: { mag: WEAPON_DEFS.m870.maxMag, reserve: WEAPON_DEFS.m870.startReserve },
       svd: { mag: WEAPON_DEFS.svd.maxMag, reserve: WEAPON_DEFS.svd.startReserve },
       minigun: { mag: WEAPON_DEFS.minigun.maxMag, reserve: WEAPON_DEFS.minigun.startReserve },
-      rpg: { mag: WEAPON_DEFS.rpg.maxMag, reserve: WEAPON_DEFS.rpg.startReserve },
+      bow: { mag: WEAPON_DEFS.bow.maxMag, reserve: WEAPON_DEFS.bow.startReserve },
       laser: { mag: WEAPON_DEFS.laser.maxMag, reserve: WEAPON_DEFS.laser.startReserve },
+      rpg: { mag: WEAPON_DEFS.rpg.maxMag, reserve: WEAPON_DEFS.rpg.startReserve },
+      missile: { mag: WEAPON_DEFS.missile.maxMag, reserve: WEAPON_DEFS.missile.startReserve },
+      tesla: { mag: WEAPON_DEFS.tesla.maxMag, reserve: WEAPON_DEFS.tesla.startReserve },
     };
     state.weapon.id = 'ak47';
     state.weapon.slot = 1;
@@ -12506,6 +13083,287 @@ async function bootstrap() {
 
   const BEAM_UP = new THREE.Vector3(0, 1, 0);
 
+
+  function cycleBowMode() {
+    const idx = BOW_MODES.indexOf(state.weapon.bowMode || 'triple');
+    const next = BOW_MODES[(idx + 1) % BOW_MODES.length];
+    state.weapon.bowMode = next;
+    const meta = BOW_MODE_META[next];
+    if (weaponModels.bow && weaponModels.bow.tipMat) {
+      weaponModels.bow.tipMat.color.setHex(meta.color);
+      weaponModels.bow.tipMat.emissive.setHex(meta.color);
+    }
+    pushBanner(`战术弓箭矢 // ${meta.label} ([E] 切换)`);
+    return next;
+  }
+
+  function spawnTeslaRing(pos, colorHex = 0x7a5cff, radius = 2.2) {
+    const geo = new THREE.RingGeometry(0.25, radius, 22);
+    const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.88, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+    const ring = new THREE.Mesh(geo, mat);
+    ring.position.set(pos.x, Math.max(0.14, pos.y), pos.z);
+    ring.rotation.x = -Math.PI / 2;
+    fxGroup.add(ring);
+    state.tracers.push({ line: ring, age: 0, life: 0.28, expand: true });
+  }
+
+  function spawnSkyThunder(pos) {
+    const top = new THREE.Vector3(pos.x + (Math.random() - 0.5) * 1.4, pos.y + 26, pos.z + (Math.random() - 0.5) * 1.4);
+    const bot = new THREE.Vector3(pos.x, Math.max(0.15, pos.y), pos.z);
+    spawnElectricArc(top, bot, 0x52f2ff, 2.2);
+    spawnTeslaRing(bot, 0x6ef2ff, 3.8);
+    spawnTeslaRing(new THREE.Vector3(bot.x, bot.y + 0.2, bot.z), 0xb072ff, 2.2);
+    spawnParticles(bot, 22, { color: 0x90f2ff, sizeMin: 0.08, sizeMax: 0.18, spread: 6.2, up: 4.5, gravity: -9, lifeMin: 0.22, lifeMax: 0.45, opacity: 0.96 });
+    spawnDynamicLight(new THREE.Vector3(bot.x, bot.y + 1.8, bot.z), 0x82e8ff, 44, 24, 0.24);
+    state.shakeIntensity = Math.max(state.shakeIntensity || 0, 0.28);
+  }
+
+  function spawnElectricArc(from, to, colorHex = 0x9b72ff, thick = 1.0) {
+    const segs = 6;
+    const pts = [];
+    for (let i = 0; i <= segs; i++) {
+      const f = i / segs;
+      const p = new THREE.Vector3().lerpVectors(from, to, f);
+      if (i > 0 && i < segs) {
+        const amp = 0.48 * thick;
+        p.x += (Math.random() - 0.5) * amp;
+        p.y += (Math.random() - 0.5) * amp * 0.85;
+        p.z += (Math.random() - 0.5) * amp;
+      }
+      pts.push(p);
+    }
+    const group = new THREE.Group();
+    const coreMat = new THREE.MeshBasicMaterial({ color: 0xf0fcff, transparent: true, opacity: 0.98, blending: THREE.AdditiveBlending, depthWrite: false });
+    const glowMat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.68, blending: THREE.AdditiveBlending, depthWrite: false });
+    const upVec = new THREE.Vector3(0, 1, 0);
+    for (let i = 0; i < segs; i++) {
+      const a = pts[i];
+      const b = pts[i + 1];
+      const diff = b.clone().sub(a);
+      const len = Math.max(0.05, diff.length());
+      const mid = a.clone().addScaledVector(diff, 0.5);
+      const dir = diff.clone().divideScalar(len);
+      const quat = new THREE.Quaternion().setFromUnitVectors(upVec, dir);
+      const cMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.026 * thick, 0.026 * thick, len, 6, 1, true), coreMat);
+      cMesh.position.copy(mid);
+      cMesh.quaternion.copy(quat);
+      group.add(cMesh);
+      const gMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.088 * thick, 0.088 * thick, len, 6, 1, true), glowMat);
+      gMesh.position.copy(mid);
+      gMesh.quaternion.copy(quat);
+      group.add(gMesh);
+    }
+    fxGroup.add(group);
+    state.tracers.push({ line: group, isGroup: true, mat: glowMat, coreMat, age: 0, life: 0.20 });
+    spawnDynamicLight(to, colorHex, 24 * thick, 16, 0.14);
+  }
+
+  function spawnArrowProjectile(origin, dir, arrowType, ownerTeam, ownerMeta) {
+    const meta = BOW_MODE_META[arrowType] || BOW_MODE_META.triple;
+    const startPos = origin.clone().addScaledVector(dir, 0.65);
+    const group = new THREE.Group();
+    group.position.copy(startPos);
+    const bodyMat = new THREE.MeshBasicMaterial({ color: meta.color });
+    const flameMat = new THREE.MeshBasicMaterial({ color: meta.color, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false });
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.014, 0.88, 6), bodyMat);
+    shaft.rotation.x = Math.PI / 2;
+    group.add(shaft);
+    const aura = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.012, 0.96, 6), flameMat);
+    aura.rotation.x = Math.PI / 2;
+    aura.position.z = -0.08;
+    group.add(aura);
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.048, 0.18, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    head.rotation.x = Math.PI / 2;
+    head.position.z = 0.48;
+    group.add(head);
+    group.lookAt(startPos.clone().add(dir));
+    fxGroup.add(group);
+    state.rockets.push({
+      kind: 'arrow',
+      arrowType,
+      trailColor: meta.color,
+      pos: startPos,
+      vel: dir.clone().multiplyScalar(62),
+      age: 0,
+      maxAge: 2.6,
+      group,
+      spinGroup: group,
+      bodyMat,
+      flameMat,
+      flame: aura,
+      ownerTeam,
+      ownerMeta,
+    });
+  }
+
+  function spawnHomingMissile(origin, dir, targetEnemy, fanIdx, totalCount, ownerTeam, ownerMeta) {
+    const startPos = origin.clone().addScaledVector(dir, 0.72);
+    const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
+    const up = new THREE.Vector3().crossVectors(right, dir).normalize();
+    const spreadAng = totalCount > 1 ? ((fanIdx / (totalCount - 1)) - 0.5) * 0.75 : 0;
+    const launchDir = dir.clone().addScaledVector(right, spreadAng * 0.48).addScaledVector(up, 0.16 + (fanIdx % 2) * 0.1).normalize();
+    const group = new THREE.Group();
+    group.position.copy(startPos);
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xff5a2c, emissive: 0xff3b18, emissiveIntensity: 0.6, roughness: 0.35 });
+    const flameMat = new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.38, 8), bodyMat);
+    body.rotation.x = Math.PI / 2;
+    group.add(body);
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.28, 8), flameMat);
+    flame.rotation.x = -Math.PI / 2;
+    flame.position.z = -0.3;
+    group.add(flame);
+    group.lookAt(startPos.clone().add(launchDir));
+    fxGroup.add(group);
+    state.rockets.push({
+      kind: 'homing',
+      targetEnemy: targetEnemy || null,
+      pos: startPos,
+      vel: launchDir.multiplyScalar(32),
+      age: 0,
+      maxAge: 4.2,
+      group,
+      spinGroup: group,
+      bodyMat,
+      flameMat,
+      flame,
+      ownerTeam,
+      ownerMeta,
+    });
+  }
+
+  function collectMissileLocks(maxLocks = 5) {
+    const origin = new THREE.Vector3(state.player.pos.x, state.player.pos.y + state.player.eyeHeight, state.player.pos.z);
+    const p = state.player.pitch;
+    const y = state.player.yaw;
+    const fwd = new THREE.Vector3(-Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p)).normalize();
+    const scored = [];
+    for (const e of state.enemies) {
+      if (e.state === 'DYING' || e.state === 'DEAD') continue;
+      
+      const center = new THREE.Vector3(e.pos.x, e.pos.y + 1.15 * (e.scale || 1), e.pos.z);
+      const toE = center.clone().sub(origin);
+      const dist = toE.length();
+      if (dist < 1.2 || dist > 90) continue;
+      const dot = toE.divideScalar(dist).dot(fwd);
+      if (dot < 0.78) continue;
+      scored.push({ e, score: dot - dist * 0.002 });
+    }
+    scored.sort((a, b) => b.score - a.score);
+    const out = [];
+    for (let i = 0; i < Math.min(maxLocks, scored.length); i++) out.push(scored[i].e);
+    if (out.length === 1 && out[0].archetype === 'boss') {
+      while (out.length < maxLocks) out.push(out[0]);
+    }
+    return out;
+  }
+
+  function updateMissileLockHud() {
+    const bowHud = document.getElementById('bow-mode-hud');
+    if (bowHud) {
+      const showBow = state.mode === 'PLAYING' && state.weapon.id === 'bow';
+      bowHud.classList.toggle('visible', showBow);
+      if (showBow) {
+        const bm = state.weapon.bowMode || 'triple';
+        for (const p of bowHud.querySelectorAll('.bow-mode-pill')) p.classList.toggle('active', p.dataset.bmode === bm);
+      }
+    }
+    const hud = document.getElementById('missile-lock-hud');
+    if (!hud) return;
+    if (state.mode !== 'PLAYING' || state.weapon.id !== 'missile') {
+      if (state.weapon.lockedTargets && state.weapon.lockedTargets.length) state.weapon.lockedTargets = [];
+      if (hud.childElementCount > 0) hud.innerHTML = '';
+      return;
+    }
+    const prevCount = (state.weapon.lockedTargets || []).length;
+    const locks = collectMissileLocks(5);
+    state.weapon.lockedTargets = locks;
+    if (locks.length > prevCount) audio.playLockBeep(locks.length);
+    const unique = [];
+    const counts = new Map();
+    for (const e of locks) {
+      if (!counts.has(e)) unique.push(e);
+      counts.set(e, (counts.get(e) || 0) + 1);
+    }
+    hud.innerHTML = '';
+    const v = new THREE.Vector3();
+    for (let i = 0; i < unique.length; i++) {
+      const e = unique[i];
+      v.set(e.pos.x, e.pos.y + 1.2 * (e.scale || 1), e.pos.z);
+      v.project(camera);
+      if (v.z > 1) continue;
+      const sx = (v.x * 0.5 + 0.5) * window.innerWidth;
+      const sy = (-v.y * 0.5 + 0.5) * window.innerHeight;
+      if (sx < 0 || sx > window.innerWidth || sy < 0 || sy > window.innerHeight) continue;
+      const box = document.createElement('div');
+      box.className = 'missile-lock-box';
+      box.style.left = sx.toFixed(0) + 'px';
+      box.style.top = sy.toFixed(0) + 'px';
+      const c = counts.get(e);
+      box.dataset.idx = c > 1 ? `LOCK x${c}` : `LOCK #${i + 1}`;
+      hud.appendChild(box);
+    }
+  }
+
+  function resolveSpecialImpact(rk, boomPos, hitEnemy) {
+    if (rk.kind === 'homing') {
+      const center = new THREE.Vector3(boomPos.x, Math.max(0.45, boomPos.y), boomPos.z);
+      state.events.push({ type: 'EXPLOSION', pos: center, maxRadius: 5.4, heavy: false, label: '追踪导弹命中' });
+      for (const e of state.enemies) {
+        if (e.state === 'DYING' || e.state === 'DEAD') continue;
+        
+        const d = e.pos.distanceTo(center);
+        if (d < 5.2) {
+          const dmg = Math.round(45 + 78 * (1 - d / 5.2));
+          const dir = e.pos.clone().sub(center).normalize();
+          applyEnemyDamage(e, dmg, false, e.pos.clone().add(new THREE.Vector3(0, 1.1, 0)), dir);
+        }
+      }
+      for (const b of world.barrels) {
+        if (!b.exploded && b.pos.distanceTo(center) < 5.0 && b.fuseTimer < 0) b.fuseTimer = 0.05;
+      }
+      return;
+    }
+    if (rk.kind === 'arrow') {
+      const center = new THREE.Vector3(boomPos.x, Math.max(0.35, boomPos.y), boomPos.z);
+      if (rk.arrowType === 'explosive') {
+        state.events.push({ type: 'EXPLOSION', pos: center, maxRadius: 5.8, heavy: false, label: '烈焰爆炸箭' });
+        for (const e of state.enemies) {
+          if (e.state === 'DYING' || e.state === 'DEAD') continue;
+          
+          const d = e.pos.distanceTo(center);
+          if (d < 5.8) {
+            const dmg = Math.round(52 + 108 * (1 - d / 5.8));
+            const dir = e.pos.clone().sub(center).normalize();
+            applyEnemyDamage(e, dmg, false, e.pos.clone().add(new THREE.Vector3(0, 1.1, 0)), dir);
+          }
+        }
+        for (const b of world.barrels) {
+          if (!b.exploded && b.pos.distanceTo(center) < 5.2 && b.fuseTimer < 0) b.fuseTimer = 0.05;
+        }
+      } else if (rk.arrowType === 'frost') {
+        spawnParticles(center, 22, { color: 0x62f0ff, sizeMin: 0.07, sizeMax: 0.16, spread: 5.2, up: 2.2, gravity: -4, lifeMin: 0.35, lifeMax: 0.7, opacity: 0.9 });
+        spawnDynamicLight(center, 0x4ae8ff, 22, 14, 0.25);
+        for (const e of state.enemies) {
+          if (e.state === 'DYING' || e.state === 'DEAD') continue;
+          
+          const d = e.pos.distanceTo(center);
+          if (d < 6.0) {
+            e.freezeTimer = Math.max(e.freezeTimer || 0, e.archetype === 'boss' ? 1.5 : 2.8);
+            const dmg = Math.round(35 + 62 * (1 - d / 6.0));
+            const dir = e.pos.clone().sub(center).normalize();
+            applyEnemyDamage(e, dmg, false, e.pos.clone().add(new THREE.Vector3(0, 1.1, 0)), dir);
+          }
+        }
+      } else if (hitEnemy) {
+        const hs = boomPos.y >= hitEnemy.pos.y + 1.38 * (hitEnemy.scale || 1);
+        const dmg = hs ? 135 : 68;
+        applyEnemyDamage(hitEnemy, dmg, hs, boomPos, rk.vel.clone().normalize());
+        spawnParticles(boomPos, 10, { color: 0x42f59e, sizeMin: 0.04, sizeMax: 0.09, spread: 3.0, up: 1.2, gravity: -8, lifeMin: 0.18, lifeMax: 0.35, opacity: 0.9 });
+      }
+    }
+  }
+
   function detonateRocket(pos) {
     const blastScale = getBlastScale();
     const center = new THREE.Vector3(pos.x, Math.max(0.45, pos.y), pos.z);
@@ -12790,6 +13648,117 @@ async function bootstrap() {
 
     const muzzlePos = new THREE.Vector3();
     model.muzzleAnchor.getWorldPosition(muzzlePos);
+
+
+    if (def.projectile === 'bow') {
+      const mode = w.bowMode || 'triple';
+      const right = new THREE.Vector3().crossVectors(baseDir, new THREE.Vector3(0, 1, 0)).normalize();
+      if (mode === 'triple') {
+        [-0.088, -0.044, 0, 0.044, 0.088].forEach((off) => {
+          const d = baseDir.clone().addScaledVector(right, off).normalize();
+          spawnArrowProjectile(origin, d, 'triple');
+        });
+      } else if (mode === 'thunder') {
+        const maxRange = 155;
+        const wHit = raycastWorld(origin.x, origin.y, origin.z, baseDir.x, baseDir.y, baseDir.z, world, maxRange);
+        const wDist = wHit ? wHit.dist : maxRange;
+        const endPt = origin.clone().addScaledVector(baseDir, wDist);
+        spawnElectricArc(muzzlePos, endPt, 0xc082ff, 1.6);
+        spawnTeslaRing(endPt, 0xc082ff, 2.4);
+        let hitAny = false;
+        for (const e of state.enemies) {
+          if (e.state === 'DYING' || e.state === 'DEAD') continue;
+          const sc = e.scale || 1.0;
+          const box = { minX: e.pos.x - 0.45 * sc, minY: e.pos.y + 0.05, minZ: e.pos.z - 0.45 * sc, maxX: e.pos.x + 0.45 * sc, maxY: e.pos.y + 1.92 * sc, maxZ: e.pos.z + 0.45 * sc };
+          const eh = rayVsAABB(origin.x, origin.y, origin.z, baseDir.x, baseDir.y, baseDir.z, box, wDist);
+          if (eh) {
+            hitAny = true;
+            const hp = origin.clone().addScaledVector(baseDir, eh.dist);
+            const hs = hp.y >= e.pos.y + 1.38 * sc;
+            applyEnemyDamage(e, hs ? 220 : 115, hs, hp, baseDir);
+          }
+        }
+        if (hitAny) state.stats.shotsHit += 1;
+      } else {
+        spawnArrowProjectile(origin, baseDir, mode);
+      }
+      state.events.push({ type: 'SHOT_FIRED', weaponId: 'bow', arrowType: mode, from: muzzlePos, to: origin.clone().addScaledVector(baseDir, 18) });
+      return { fired: true, hitType: 'bow', enemyIdx: -1, headshot: false, barrelIdx: -1, distance: 0 };
+    }
+
+    if (def.projectile === 'missile') {
+      const locks = collectMissileLocks(5);
+      const maxAvail = overdriveInfinite ? 5 : Math.min(5, w.mag + 1);
+      const count = Math.max(1, Math.min(maxAvail, locks.length > 0 ? locks.length : Math.min(3, maxAvail)));
+      if (!overdriveInfinite && count > 1) {
+        w.mag = Math.max(0, w.mag - (count - 1));
+        w.inventory[def.id] = { mag: w.mag, reserve: w.reserve };
+      }
+      for (let i = 0; i < count; i++) {
+        spawnHomingMissile(origin, baseDir, locks[i] || null, i, count);
+      }
+      state.events.push({ type: 'SHOT_FIRED', weaponId: 'missile', count, from: muzzlePos, to: origin.clone().addScaledVector(baseDir, 16) });
+      return { fired: true, hitType: 'missile', enemyIdx: -1, headshot: false, barrelIdx: -1, distance: 0 };
+    }
+
+    if (def.projectile === 'tesla') {
+      const maxRange = 64;
+      const wHit = raycastWorld(origin.x, origin.y, origin.z, baseDir.x, baseDir.y, baseDir.z, world, maxRange);
+      const wDist = wHit ? wHit.dist : maxRange;
+      let primary = null;
+      let bestScore = Infinity;
+      for (const e of state.enemies) {
+        if (e.state === 'DYING' || e.state === 'DEAD') continue;
+        const center = new THREE.Vector3(e.pos.x, e.pos.y + 1.15 * (e.scale || 1), e.pos.z);
+        const toE = center.clone().sub(origin);
+        const proj = toE.dot(baseDir);
+        if (proj < 0.6 || proj > wDist + 0.5) continue;
+        const perp = toE.sub(baseDir.clone().multiplyScalar(proj)).length();
+        if (perp < 1.35 * (e.scale || 1) && proj < bestScore) {
+          bestScore = proj;
+          primary = e;
+        }
+      }
+      if (primary) {
+        state.stats.shotsHit += 1;
+        const pPt = new THREE.Vector3(primary.pos.x, primary.pos.y + 1.15 * (primary.scale || 1), primary.pos.z);
+        spawnElectricArc(muzzlePos, pPt, 0xa86eff, 1.7);
+        spawnSkyThunder(primary.pos);
+        applyEnemyDamage(primary, def.bodyDmg, false, pPt, baseDir);
+        const visited = new Set([primary]);
+        let cur = primary;
+        let curPt = pPt;
+        let chainDmg = Math.round(def.bodyDmg * 0.75);
+        for (let jump = 0; jump < 5; jump++) {
+          let nextE = null;
+          let nextDist = 16.5;
+          for (const e of state.enemies) {
+            if (visited.has(e) || e.state === 'DYING' || e.state === 'DEAD') continue;
+            const d = e.pos.distanceTo(cur.pos);
+            if (d < nextDist) {
+              nextDist = d;
+              nextE = e;
+            }
+          }
+          if (!nextE) break;
+          visited.add(nextE);
+          const nPt = new THREE.Vector3(nextE.pos.x, nextE.pos.y + 1.15 * (nextE.scale || 1), nextE.pos.z);
+          spawnElectricArc(curPt, nPt, 0x4ef2ff, 1.25);
+          spawnTeslaRing(nextE.pos, 0x52e8ff, 1.6);
+          applyEnemyDamage(nextE, chainDmg, false, nPt, nPt.clone().sub(curPt).normalize());
+          spawnParticles(nPt, 6, { color: 0x80e8ff, sizeMin: 0.03, sizeMax: 0.07, spread: 2.5, up: 1.0, gravity: -6, lifeMin: 0.1, lifeMax: 0.22, opacity: 0.95 });
+          cur = nextE;
+          curPt = nPt;
+          chainDmg = Math.max(12, Math.round(chainDmg * 0.8));
+        }
+      } else {
+        const endPt = origin.clone().addScaledVector(baseDir, Math.min(wDist, 36));
+        spawnElectricArc(muzzlePos, endPt, 0xa86eff, 1.5);
+        spawnSkyThunder(endPt);
+      }
+      state.events.push({ type: 'SHOT_FIRED', weaponId: 'tesla', from: muzzlePos, to: origin.clone().addScaledVector(baseDir, 18) });
+      return { fired: true, hitType: primary ? 'enemy' : 'tesla', enemyIdx: primary ? state.enemies.indexOf(primary) : -1, headshot: false, barrelIdx: -1, distance: primary ? bestScore : 0 };
+    }
 
     if (def.projectile === 'rocket') {
       const dir = baseDir.clone();
@@ -13539,7 +14508,8 @@ async function bootstrap() {
     }
 
     const sc = enemy.scale || 2.45;
-    const spd = enemy.speedMult || 0.68;
+    if (enemy.freezeTimer > 0) enemy.freezeTimer = Math.max(0, enemy.freezeTimer - dt);
+    const spd = (enemy.speedMult || 0.68) * (enemy.freezeTimer > 0 ? 0.35 : 1.0);
     const dx = state.player.pos.x - enemy.pos.x;
     const dz = state.player.pos.z - enemy.pos.z;
     const distToPlayer = Math.hypot(dx, dz);
@@ -13733,7 +14703,8 @@ async function bootstrap() {
 
     const parts = enemy.meshParts;
     const diff = getDifficultyDef();
-    const spd = enemy.speedMult || 1.0;
+    if (enemy.freezeTimer > 0) enemy.freezeTimer = Math.max(0, enemy.freezeTimer - dt);
+    const spd = (enemy.speedMult || 1.0) * (enemy.freezeTimer > 0 ? 0.22 : 1.0);
     const burstCount = enemy.burstCount || 3;
 
     if (enemy.state === 'DYING') {
@@ -14035,6 +15006,15 @@ async function bootstrap() {
               color: 0xdcdad4, sizeMin: 0.08, sizeMax: 0.16, spread: 1.6, up: 0.8,
               gravity: 0.6, grow: 0.9, lifeMin: 0.25, lifeMax: 0.5, opacity: 0.55,
             });
+            break;
+          } else if (ev.weaponId === 'bow') {
+            audio.playBowShot(ev.arrowType || 'triple');
+            break;
+          } else if (ev.weaponId === 'missile') {
+            audio.playMissileSwarm(ev.count || 3);
+            break;
+          } else if (ev.weaponId === 'tesla') {
+            audio.playTeslaShot();
             break;
           } else if (ev.weaponId === 'laser') {
             audio.playLaserShot();
@@ -14575,7 +15555,27 @@ async function bootstrap() {
     for (let i = state.rockets.length - 1; i >= 0; i--) {
       const rk = state.rockets[i];
       rk.age += worldDt;
-      rk.vel.y -= 1.8 * worldDt;
+      if (rk.kind === 'homing') {
+        let tgt = rk.targetEnemy;
+        if (!tgt || tgt.state === 'DYING' || tgt.state === 'DEAD') {
+          let bestD = 55; tgt = null;
+          for (const e of state.enemies) {
+            if (e.state === 'DYING' || e.state === 'DEAD') continue;
+            const d = e.pos.distanceTo(rk.pos);
+            if (d < bestD) { bestD = d; tgt = e; }
+          }
+          rk.targetEnemy = tgt;
+        }
+        if (tgt) {
+          const aim = new THREE.Vector3(tgt.pos.x, tgt.pos.y + 1.15 * (tgt.scale || 1), tgt.pos.z).sub(rk.pos).normalize().multiplyScalar(34);
+          rk.vel.lerp(aim, Math.min(1, worldDt * 6.5));
+          rk.vel.normalize().multiplyScalar(34);
+        }
+      } else if (rk.kind === 'arrow') {
+        rk.vel.y -= 5.4 * worldDt;
+      } else {
+        rk.vel.y -= 1.8 * worldDt;
+      }
       const prevPos = rk.pos.clone();
       const nextPos = prevPos.clone().addScaledVector(rk.vel, worldDt);
       const stepVec = nextPos.clone().sub(prevPos);
@@ -14583,6 +15583,7 @@ async function bootstrap() {
       const stepDir = stepDist > 1e-4 ? stepVec.clone().divideScalar(stepDist) : rk.vel.clone().normalize();
 
       let hitPos = null;
+      let hitEnemy = null;
       const wHit = raycastWorld(prevPos.x, prevPos.y, prevPos.z, stepDir.x, stepDir.y, stepDir.z, world, stepDist + 0.18);
       let bestDist = wHit ? wHit.dist : stepDist + 0.18;
       if (wHit) hitPos = prevPos.clone().addScaledVector(stepDir, wHit.dist);
@@ -14611,6 +15612,7 @@ async function bootstrap() {
         if (eh) {
           bestDist = eh.dist;
           hitPos = prevPos.clone().addScaledVector(stepDir, eh.dist);
+          hitEnemy = e;
         }
       }
 
@@ -14622,7 +15624,8 @@ async function bootstrap() {
         rk.flameMat.dispose();
         if (rk.coreFlameMat) rk.coreFlameMat.dispose();
         state.rockets.splice(i, 1);
-        detonateRocket(boomPos);
+        if (rk.kind === 'homing' || rk.kind === 'arrow') resolveSpecialImpact(rk, boomPos, hitEnemy);
+        else detonateRocket(boomPos);
         continue;
       }
 
@@ -14630,13 +15633,13 @@ async function bootstrap() {
       rk.group.position.copy(rk.pos);
       rk.group.lookAt(rk.pos.clone().add(stepDir));
       if (rk.spinGroup) rk.spinGroup.rotation.z += 16 * worldDt;
-      rk.flame.scale.set(0.86 + Math.random() * 0.34, 0.88 + Math.random() * 0.45, 0.86 + Math.random() * 0.34);
+      if (rk.flame) rk.flame.scale.set(0.86 + Math.random() * 0.34, 0.88 + Math.random() * 0.45, 0.86 + Math.random() * 0.34);
 
       const spiralAngle = rk.age * 24;
       const tailPos = rk.pos.clone().addScaledVector(stepDir, -0.5);
       const spiralOff = new THREE.Vector3(Math.cos(spiralAngle) * 0.08, Math.sin(spiralAngle) * 0.08, 0);
       spawnParticles(tailPos.clone().add(spiralOff), 2, {
-        color: 0xeceee8, sizeMin: 0.11, sizeMax: 0.22, spread: 0.85, up: 0.42,
+        color: rk.kind === 'arrow' ? (rk.trailColor || 0x3ef29c) : 0xd0cec8, sizeMin: rk.kind === 'arrow' ? 0.05 : 0.09, sizeMax: rk.kind === 'arrow' ? 0.11 : 0.18, spread: rk.kind === 'arrow' ? 0.42 : 0.75, up: 0.25,
         gravity: 0.65, grow: 1.6, lifeMin: 0.32, lifeMax: 0.62, opacity: 0.56,
       });
       spawnParticles(tailPos, 2, {
@@ -15090,11 +16093,24 @@ async function bootstrap() {
     for (let i = state.tracers.length - 1; i >= 0; i--) {
       const tr = state.tracers[i];
       tr.age += worldDt;
-      tr.line.material.opacity = Math.max(0, 1 - tr.age / tr.life);
+      const op = Math.max(0, 1 - tr.age / tr.life);
+      if (tr.isGroup) {
+        if (tr.mat) tr.mat.opacity = op * 0.72;
+        if (tr.coreMat) tr.coreMat.opacity = op;
+      } else if (tr.line.material) {
+        tr.line.material.opacity = op;
+        if (tr.expand) tr.line.scale.setScalar(1 + (tr.age / tr.life) * 2.2);
+      }
       if (tr.age >= tr.life) {
         fxGroup.remove(tr.line);
-        tr.line.geometry.dispose();
-        tr.line.material.dispose();
+        if (tr.isGroup) {
+          tr.line.traverse((c) => { if (c.geometry) c.geometry.dispose(); });
+          if (tr.mat) tr.mat.dispose();
+          if (tr.coreMat) tr.coreMat.dispose();
+        } else {
+          if (tr.line.geometry) tr.line.geometry.dispose();
+          if (tr.line.material) tr.line.material.dispose();
+        }
         state.tracers.splice(i, 1);
       }
     }
@@ -15397,7 +16413,8 @@ async function bootstrap() {
     ui.staminaFill.style.width = `${clamp(p.stamina, 0, 100)}%`;
 
     ui.weaponName.textContent = def.name;
-    ui.weaponSub.textContent = def.sub;
+    ui.weaponSub.textContent = def.id === 'bow' ? `${(BOW_MODE_META[state.weapon.bowMode || 'triple'] || BOW_MODE_META.triple).short} · [E]切箭` : def.id === 'missile' ? `已锁定 ${(state.weapon.lockedTargets || []).length}/5 · 开火齐射` : def.sub;
+    updateMissileLockHud();
     for (const badge of ui.slotBadges) {
       badge.classList.toggle('active', Number(badge.dataset.slot) === w.activeSlot);
     }
@@ -15706,6 +16723,34 @@ async function bootstrap() {
       pill.classList.toggle('active', pill.dataset.bgm === mode);
     }
   }
+  function syncMenuSummary() {
+    const sm = document.getElementById('sum-map');
+    const st = document.getElementById('sum-theme');
+    const sd = document.getElementById('sum-diff');
+    const su = document.getElementById('sum-ult');
+    if (sm && state.currentMap) sm.textContent = state.currentMap.label || state.map;
+    if (st && state.currentTheme) st.textContent = state.currentTheme.label || state.theme;
+    if (sd) {
+      const dm = { casual: '休闲', standard: '标准', hardcore: '硬核' };
+      sd.textContent = dm[state.difficulty] || state.difficulty;
+    }
+    if (su && state.ultimate) {
+      su.textContent = state.ultimate.mode === 'overdrive' ? '超频子弹时间' : '轨道空袭';
+    }
+  }
+  for (const tabBtn of document.querySelectorAll('.modal-tab[data-tab-group]')) {
+    tabBtn.addEventListener('click', () => {
+      const grp = tabBtn.dataset.tabGroup;
+      const tgt = tabBtn.dataset.tabTarget;
+      for (const b of document.querySelectorAll(`.modal-tab[data-tab-group="${grp}"]`)) {
+        b.classList.toggle('active', b.dataset.tabTarget === tgt);
+      }
+      for (const p of document.querySelectorAll(`.tab-panel[data-tab-group="${grp}"]`)) {
+        p.classList.toggle('active', p.dataset.tabPanel === tgt);
+      }
+    });
+  }
+  syncMenuSummary();
   syncBgmUI(audio.getBgmMode());
   for (const pill of bgmPills) {
     pill.addEventListener('click', () => {
@@ -15747,7 +16792,7 @@ async function bootstrap() {
     'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space',
     'ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight',
     'KeyC', 'KeyR', 'KeyF', 'KeyE', 'KeyG', 'KeyQ', 'KeyT', 'KeyM', 'KeyX', 'KeyV',
-    'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9',
+    'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'F1', 'F2', 'F3',
   ]);
   let lastImeWarnAt = -99999;
   function warnIME() {
@@ -15789,10 +16834,14 @@ async function bootstrap() {
     else if (e.code === 'Digit4' && state.mode === 'PLAYING') switchWeapon(4);
     else if (e.code === 'Digit5' && state.mode === 'PLAYING') switchWeapon(5);
     else if (e.code === 'Digit6' && state.mode === 'PLAYING') switchWeapon(6);
-    else if (e.code === 'Digit7' && state.mode === 'PLAYING' && state.pendingPerkChoices.length > 0) pickPerk(0);
-    else if (e.code === 'Digit8' && state.mode === 'PLAYING' && state.pendingPerkChoices.length > 1) pickPerk(1);
-    else if (e.code === 'Digit9' && state.mode === 'PLAYING' && state.pendingPerkChoices.length > 2) pickPerk(2);
+    else if (e.code === 'Digit7' && state.mode === 'PLAYING') switchWeapon(7);
+    else if (e.code === 'Digit8' && state.mode === 'PLAYING') switchWeapon(8);
+    else if (e.code === 'Digit9' && state.mode === 'PLAYING') switchWeapon(9);
+    else if (e.code === 'F1' && state.mode === 'PLAYING' && state.pendingPerkChoices.length > 0) pickPerk(0);
+    else if (e.code === 'F2' && state.mode === 'PLAYING' && state.pendingPerkChoices.length > 1) pickPerk(1);
+    else if (e.code === 'F3' && state.mode === 'PLAYING' && state.pendingPerkChoices.length > 2) pickPerk(2);
     else if (e.code === 'KeyQ' && state.mode === 'PLAYING') switchWeapon(state.weapon.prevSlot);
+    else if (e.code === 'KeyE' && state.mode === 'PLAYING' && state.weapon.id === 'bow') { if (!e.repeat) cycleBowMode(); }
     else if ((e.code === 'KeyF' || e.code === 'KeyE') && state.mode === 'PLAYING') {
       if (!e.repeat) state.weapon.ads = !state.weapon.ads;
     }

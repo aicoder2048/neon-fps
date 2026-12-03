@@ -1082,6 +1082,21 @@
     box-shadow: 0 0 10px rgba(182, 120, 255, 0.5);
   }
 
+
+  #lives-display {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: #ff4d6d;
+    text-shadow: 0 0 8px rgba(255, 77, 109, 0.75);
+    margin-left: 8px;
+  }
+
+  #lives-display.invuln {
+    color: #62f4ff;
+    text-shadow: 0 0 12px rgba(98, 244, 255, 0.95);
+  }
+
 </style>
 </head>
 <body>
@@ -1155,7 +1170,7 @@
       <div id="shield-bar-track"><div id="shield-bar-fill"></div></div>
       <div class="panel-row">
         <span class="panel-title">生命值 HEALTH</span>
-        <span id="hp-num">100</span>
+        <span id="hp-num">100</span><span id="lives-display">♥♥♥</span>
       </div>
       <div id="hp-bar-track"><div id="hp-bar-fill"></div></div>
       <div id="stamina-track"><div id="stamina-fill"></div></div>
@@ -1297,6 +1312,24 @@
     </div>
   </div>
 
+  <div id="campaign-victory-overlay" class="overlay">
+    <div class="modal-card">
+      <div class="badge">CAMPAIGN COMPLETE // 9 STAGES CLEARED</div>
+      <h1>🏆 9 关跨次元战役通关！</h1>
+      <p>你成功穿越了 9 个平行战场并击溃了终极泰坦机甲！可以继续挑战无尽极限模式，或重新开启新一轮战役。</p>
+      <div class="summary-grid">
+        <div class="summary-box"><div class="k">总击杀</div><div id="cv-kills" class="v">0</div></div>
+        <div class="summary-box"><div class="k">爆头击杀</div><div id="cv-hs" class="v">0</div></div>
+        <div class="summary-box"><div class="k">剩余生命</div><div id="cv-lives" class="v">♥♥♥</div></div>
+        <div class="summary-box"><div class="k">命中率</div><div id="cv-acc" class="v">0%</div></div>
+      </div>
+      <div class="btn-row">
+        <button id="btn-cv-endless" class="btn">进入无尽极限模式 / ENDLESS</button>
+        <button id="btn-cv-restart" class="btn secondary">重新闯关 / NEW CAMPAIGN</button>
+      </div>
+    </div>
+  </div>
+
   <div id="gameover-overlay" class="overlay">
     <div class="modal-card">
       <div class="badge">OPERATOR DOWN // KIA</div>
@@ -1309,7 +1342,8 @@
         <div class="summary-box"><div class="k">命中率</div><div id="go-acc" class="v">0%</div></div>
       </div>
       <div class="btn-row">
-        <button id="btn-restart" class="btn">重新开始 / RESTART</button>
+        <button id="btn-continue-stage" class="btn">从本关续关 / CONTINUE</button>
+        <button id="btn-restart" class="btn secondary">重新开始 / RESTART</button>
       </div>
     </div>
   </div>
@@ -4998,6 +5032,24 @@ class AudioEngine {
     boost.stop(t + 0.46);
   }
 
+
+  playRevive() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    [392, 523.25, 659.25, 783.99].forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'triangle';
+      const st = t + i * 0.06;
+      o.frequency.setValueAtTime(f, st);
+      g.gain.setValueAtTime(0.22, st);
+      g.gain.exponentialRampToValueAtTime(0.001, st + 0.35);
+      o.connect(g).connect(this.master);
+      o.start(st);
+      o.stop(st + 0.38);
+    });
+  }
 
   playSniperWarn() {
     const ctx = this.ensure();
@@ -9341,6 +9393,57 @@ async function bootstrap() {
     return state.map;
   }
 
+  const CAMPAIGN_STAGES = Object.freeze([
+    { stage: 1, map: 'fortress', theme: 'minecraft', title: '双塔要塞 × 我的世界', mutator: '热身突袭', gravityMult: 1.0, speedMult: 1.0 },
+    { stage: 2, map: 'industrial', theme: 'industrial', title: '废弃工业园 × 废土工业', mutator: '红线狙击防线', gravityMult: 1.0, speedMult: 1.0 },
+    { stage: 3, map: 'shipment', theme: 'lego', title: '集装箱迷宫 × 乐高积木', mutator: '首领决战 · 通关+1命', gravityMult: 1.0, speedMult: 1.0 },
+    { stage: 4, map: 'bazaar', theme: 'dust', title: '沙漠集市 × 沙城热战', mutator: '喷气空袭风暴', gravityMult: 1.0, speedMult: 1.0 },
+    { stage: 5, map: 'sniper_canyon', theme: 'arctic', title: '狙击峡谷 × 极地雪原', mutator: '低重力空战 (高跳)', gravityMult: 0.56, speedMult: 1.05 },
+    { stage: 6, map: 'courtyard', theme: 'sakura', title: '四合院中庭 × 和风樱花', mutator: '首领决战 · 通关+1命', gravityMult: 1.0, speedMult: 1.0 },
+    { stage: 7, map: 'highway', theme: 'candy', title: '断桥高速 × 糖果派对', mutator: '极速狂潮 (全员+25%速)', gravityMult: 1.0, speedMult: 1.25 },
+    { stage: 8, map: 'bunker', theme: 'mario', title: '地下核掩体 × 经典马里奥', mutator: '全精英死守突围', gravityMult: 1.0, speedMult: 1.08 },
+    { stage: 9, map: 'labyrinth', theme: 'comic', title: '镜面竞技场 × 美漫手绘', mutator: '最终决战 · 终极泰坦', gravityMult: 0.85, speedMult: 1.12 },
+  ]);
+
+  function getActiveStageMeta() {
+    const idx = Math.max(0, Math.min(CAMPAIGN_STAGES.length - 1, (state.stats.wave || 1) - 1));
+    return state.stats.wave <= CAMPAIGN_STAGES.length ? CAMPAIGN_STAGES[idx] : { stage: state.stats.wave, title: '无尽极限战场', mutator: 'ENDLESS', gravityMult: 1.0, speedMult: 1.15 };
+  }
+
+  function loadStageWorld(stage) {
+    const mapDef = MAP_BY_ID[stage.map];
+    if (!mapDef) return;
+    clearFx();
+    clearEnemies();
+    disposeWorld(scene, world);
+    world = buildWorld(THREE, scene, mats, mapDef, worldLightPool);
+    state.map = mapDef.id;
+    applyTheme(stage.theme, false);
+    if (typeof rebuildMinimapStatic === 'function') rebuildMinimapStatic();
+    syncMapUI(mapDef);
+    const [spawnX, spawnZ, spawnYaw = 0, spawnY = 0] = world.playerSpawn || [0, 38, 0];
+    state.player.pos.set(spawnX, spawnY, spawnZ);
+    state.player.vel.set(0, 0, 0);
+    state.player.yaw = spawnYaw;
+    state.player.pitch = 0;
+    state.player.invulnTimer = 2.0;
+    spawnFixedPickups();
+    pushBanner(`🚀 第 ${stage.stage}/9 关 // ${stage.title} · ${stage.mutator}`, true);
+  }
+
+  function openCampaignVictory() {
+    state.mode = 'VICTORY';
+    if (document.pointerLockElement) document.exitPointerLock();
+    const ov = document.getElementById('campaign-victory-overlay');
+    if (ov) ov.classList.add('active');
+    const acc = state.stats.shotsFired > 0 ? Math.round((state.stats.shotsHit / state.stats.shotsFired) * 100) : 0;
+    const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setT('cv-kills', String(state.stats.kills));
+    setT('cv-hs', String(state.stats.headshots));
+    setT('cv-lives', '♥'.repeat(Math.max(1, state.player.lives || 1)));
+    setT('cv-acc', acc + '%');
+  }
+
   function cycleMap() {
     const idx = MAP_REGISTRY.findIndex((m) => m.id === state.map);
     const next = MAP_REGISTRY[(idx + 1) % MAP_REGISTRY.length];
@@ -9651,6 +9754,10 @@ async function bootstrap() {
     state.spawnGraceTimer = 2.5;
     state.streakTimer = 0;
     state.waveClearTimer = 0;
+    state.player.lives = 3;
+    state.player.maxLives = 5;
+    state.player.invulnTimer = 1.5;
+    state.endlessMode = false;
     state.shakeIntensity = 0;
     state.hitmarkerTimer = 0;
     state.events.length = 0;
@@ -9738,6 +9845,7 @@ async function bootstrap() {
     ui.menu.classList.toggle('active', state.mode === 'MENU');
     ui.pause.classList.toggle('active', state.mode === 'PAUSED');
     ui.gameover.classList.toggle('active', state.mode === 'GAMEOVER');
+    const cvOv = document.getElementById('campaign-victory-overlay'); if (cvOv) cvOv.classList.toggle('active', state.mode === 'VICTORY');
     ui.hud.classList.toggle('visible', state.mode === 'PLAYING' || state.mode === 'PAUSED');
     audio.setAmbientActive(state.mode === 'PLAYING' && !document.hidden);
     if (state.mode !== 'PLAYING') {
@@ -10916,7 +11024,7 @@ async function bootstrap() {
   }
 
   function applyPlayerDamage(dmg, attackerPos) {
-    if (state.mode !== 'PLAYING' || state.player.hp <= 0) return;
+    if (state.mode !== 'PLAYING' || state.player.hp <= 0 || (state.player.invulnTimer || 0) > 0) return;
     state.player.timeSinceDamage = 0;
     let rem = dmg;
     if (state.player.shield > 0) {
@@ -10939,6 +11047,27 @@ async function bootstrap() {
     state.events.push({ type: 'PLAYER_HIT', dmg });
 
     if (state.player.hp <= 0) {
+      if ((state.player.lives || 1) > 1) {
+        state.player.lives -= 1;
+        state.player.hp = state.player.maxHp;
+        state.player.shield = state.player.maxShield;
+        state.player.invulnTimer = 3.0;
+        audio.playRevive();
+        spawnTeslaRing(state.player.pos, 0x62f4ff, 8.5);
+        spawnParticles(state.player.pos.clone().add(new THREE.Vector3(0, 1.0, 0)), 26, { color: 0x62f4ff, sizeMin: 0.08, sizeMax: 0.18, spread: 7.5, up: 3.5, gravity: -4, lifeMin: 0.3, lifeMax: 0.65, opacity: 0.95 });
+        for (const e of state.enemies) {
+          if (e.state === 'DYING' || e.state === 'DEAD') continue;
+          const d = e.pos.distanceTo(state.player.pos);
+          if (d < 10.5 && d > 0.1) {
+            const push = e.pos.clone().sub(state.player.pos).setY(0).normalize();
+            e.pos.x += push.x * 5.0; e.pos.z += push.z * 5.0;
+            resolveCylinderXZ(e.pos, 0.44, 1.8, world);
+          }
+        }
+        pushBanner(`⚡ 战术复活 SECOND WIND! 3秒无敌 · 剩余生命 ${'♥'.repeat(state.player.lives)}`, true);
+        return;
+      }
+      state.player.lives = 0;
       clearInputs();
       state.mode = 'GAMEOVER';
       if (document.pointerLockElement) document.exitPointerLock();
@@ -12018,7 +12147,8 @@ async function bootstrap() {
       p.grounded = false;
     }
 
-    p.vel.y -= 19.5 * dt;
+    if (p.invulnTimer > 0) p.invulnTimer = Math.max(0, p.invulnTimer - dt);
+    p.vel.y -= 19.5 * (getActiveStageMeta().gravityMult || 1.0) * dt;
     p.pos.x += p.vel.x * dt;
     p.pos.z += p.vel.z * dt;
     resolveCylinderXZ(p.pos, 0.42, playerHeight, world);
@@ -12338,8 +12468,22 @@ async function bootstrap() {
       }
       if (state.waveClearTimer >= 2.8) {
         state.waveClearTimer = 0;
+        const clearedWave = state.stats.wave;
+        if (clearedWave % 3 === 0) {
+          state.player.lives = Math.min(state.player.maxLives || 5, (state.player.lives || 3) + 1);
+          audio.playRevive();
+          pushBanner(`♥ 通关首领波次！奖励 +1 生命 (${'♥'.repeat(state.player.lives)})`, true);
+        }
+        if (clearedWave === 9 && !state.endlessMode) {
+          openCampaignVictory();
+          return;
+        }
         state.stats.wave += 1;
-        resetBarrels();
+        if (state.stats.wave <= CAMPAIGN_STAGES.length) {
+          loadStageWorld(CAMPAIGN_STAGES[state.stats.wave - 1]);
+        } else {
+          resetBarrels();
+        }
         spawnWave(state.stats.wave);
       }
     }
@@ -12569,6 +12713,8 @@ async function bootstrap() {
 
     const hpInt = Math.ceil(p.hp);
     ui.hpNum.textContent = String(hpInt);
+    const livesEl = document.getElementById('lives-display');
+    if (livesEl) { livesEl.textContent = '♥'.repeat(Math.max(0, p.lives ?? 3)); livesEl.classList.toggle('invuln', (p.invulnTimer || 0) > 0); }
     ui.hpNum.classList.toggle('low', hpInt <= 30);
     ui.hpBarFill.style.width = `${clamp((p.hp / p.maxHp) * 100, 0, 100)}%`;
     ui.hpBarFill.classList.toggle('low', hpInt <= 30);
@@ -12611,7 +12757,7 @@ async function bootstrap() {
     }
 
     const alive = state.enemies.filter((e) => e.state !== 'DEAD' && e.state !== 'DYING').length;
-    ui.statWave.textContent = String(state.stats.wave).padStart(2, '0');
+    ui.statWave.textContent = state.stats.wave <= 9 ? `${String(state.stats.wave).padStart(2, '0')}/09` : `∞ ${state.stats.wave}`;
     ui.statAlive.textContent = String(alive);
     ui.statKills.textContent = String(state.stats.kills);
 
@@ -12820,7 +12966,7 @@ async function bootstrap() {
   function startGame() {
     blurActiveInput();
     audio.ensure();
-    if (state.mode === 'GAMEOVER' || state.enemies.length === 0 || state.matchDifficulty !== state.difficulty) {
+    if (state.mode === 'GAMEOVER' || state.mode === 'VICTORY' || state.player.hp <= 0 || state.enemies.length === 0 || state.matchDifficulty !== state.difficulty) {
       resetMatch();
     }
     state.mode = 'PLAYING';
@@ -12846,6 +12992,28 @@ async function bootstrap() {
   }
 
   document.getElementById('btn-play').addEventListener('click', startGame);
+  const btnContinueStage = document.getElementById('btn-continue-stage');
+  if (btnContinueStage) btnContinueStage.addEventListener('click', () => {
+    blurActiveInput(); audio.ensure();
+    state.player.lives = 3; state.player.hp = state.player.maxHp; state.player.shield = state.player.maxShield; state.player.invulnTimer = 2.5;
+    const [sx, sz, syaw = 0, sy = 0] = world.playerSpawn || [0, 38, 0];
+    state.player.pos.set(sx, sy, sz); state.player.vel.set(0, 0, 0); state.player.yaw = syaw;
+    state.mode = 'PLAYING'; syncOverlays(); requestLock();
+    pushBanner(`⚡ 本关续关！第 ${state.stats.wave} 关重新部署 (♥♥♥)`, true);
+  });
+  const btnCvEndless = document.getElementById('btn-cv-endless');
+  if (btnCvEndless) btnCvEndless.addEventListener('click', () => {
+    blurActiveInput(); audio.ensure();
+    const ov = document.getElementById('campaign-victory-overlay'); if (ov) ov.classList.remove('active');
+    state.endlessMode = true; state.stats.wave += 1; resetBarrels(); spawnWave(state.stats.wave);
+    state.mode = 'PLAYING'; syncOverlays(); requestLock();
+    pushBanner('🔥 已进入无尽极限模式 // ENDLESS WAVE ' + state.stats.wave, true);
+  });
+  const btnCvRestart = document.getElementById('btn-cv-restart');
+  if (btnCvRestart) btnCvRestart.addEventListener('click', () => {
+    const ov = document.getElementById('campaign-victory-overlay'); if (ov) ov.classList.remove('active');
+    restartGame();
+  });
   document.getElementById('btn-resume').addEventListener('click', resumeGame);
   document.getElementById('btn-pause-restart').addEventListener('click', restartGame);
   document.getElementById('btn-restart').addEventListener('click', restartGame);

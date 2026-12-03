@@ -9690,7 +9690,9 @@ async function bootstrap() {
   function spawnWave(waveNum) {
     clearEnemies();
     const diff = getDifficultyDef();
-    const count = Math.min(4 + waveNum, world.patrolRoutes.length);
+    const isEndless = waveNum >= 10;
+    const endlessTier = Math.max(0, waveNum - 9);
+    const count = isEndless ? Math.min(16, 7 + endlessTier) : Math.min(4 + waveNum, world.patrolRoutes.length);
     for (let i = 0; i < count; i++) {
       const route = world.patrolRoutes[i % world.patrolRoutes.length];
       const startPt = route[0];
@@ -9707,7 +9709,8 @@ async function bootstrap() {
       tagEl.innerHTML = `<div class="enemy-tag-state">${arch.label}</div><div class="enemy-tag-bar"><div class="enemy-tag-fill"></div></div>`;
       ui.worldOverlay.appendChild(tagEl);
 
-      const maxHp = Math.round((100 + (waveNum - 1) * 15) * arch.hpMult * diff.enemyHpScale);
+      const isJug = isEndless && i < Math.min(3, 1 + Math.floor(endlessTier / 2));
+      const maxHp = Math.round((100 + (waveNum - 1) * 15) * arch.hpMult * diff.enemyHpScale * (isEndless ? (1 + endlessTier * 0.30) : 1) * (isJug ? 2.6 : 1));
       state.enemies.push({
         id: i,
         archetype: archId,
@@ -12479,11 +12482,9 @@ async function bootstrap() {
           return;
         }
         state.stats.wave += 1;
-        if (state.stats.wave <= CAMPAIGN_STAGES.length) {
-          loadStageWorld(CAMPAIGN_STAGES[state.stats.wave - 1]);
-        } else {
-          resetBarrels();
-        }
+        const stIdx = (state.stats.wave - 1) % CAMPAIGN_STAGES.length;
+        const stMeta = { ...CAMPAIGN_STAGES[stIdx], stage: state.stats.wave };
+        loadStageWorld(stMeta);
         spawnWave(state.stats.wave);
       }
     }

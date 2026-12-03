@@ -11463,25 +11463,63 @@ async function bootstrap() {
   function spawnWave(waveNum) {
     clearEnemies();
     const diff = getDifficultyDef();
-    if (waveNum % 3 === 0) {
+    const isEndless = waveNum >= 10;
+    const endlessTier = Math.max(0, waveNum - 9);
+    const applyEndlessBoost = (ent) => {
+      if (!isEndless) return;
+      const hpMul = 1 + endlessTier * 0.30;
+      const shMul = 1 + endlessTier * 0.40;
+      const dmgMul = 1 + Math.min(1.6, endlessTier * 0.16);
+      const spdMul = 1 + Math.min(0.45, endlessTier * 0.06);
+      ent.maxHp = Math.round(ent.maxHp * hpMul);
+      ent.hp = ent.maxHp;
+      if (ent.bossShield > 0) {
+        ent.bossMaxShield = Math.round((ent.bossMaxShield || ent.bossShield) * shMul);
+        ent.bossShield = ent.bossMaxShield;
+      }
+      ent.maxEnergyShield = Math.round(Math.max(55, ent.maxEnergyShield || 0) * shMul);
+      ent.energyShield = ent.maxEnergyShield;
+      ent.dmgMult = (ent.dmgMult || 1.0) * dmgMul;
+      ent.speedMult = (ent.speedMult || 1.0) * spdMul;
+      if (ent.grenadeCd !== undefined) ent.grenadeCd *= 0.65;
+    };
+
+    const bossCount = isEndless
+      ? (waveNum >= 15 ? 3 : waveNum >= 12 ? 2 : 1)
+      : (waveNum === 9 ? 2 : (waveNum % 3 === 0 ? 1 : 0));
+
+    if (bossCount > 0) {
       const openSpot = findOpenBossSpawn(state.player.pos);
-      const bossRoute = [[openSpot.x, openSpot.z], [0, 0], [openSpot.x * 0.5, openSpot.z * 0.5]];
-      const boss = createEnemyEntity('boss', openSpot.x, openSpot.z, bossRoute, waveNum);
-      boss.bossOpenSpawn = Boolean(openSpot.open);
-      boss.state = ENEMY_STATE.CHASE;
-      boss.stateTimer = 6.0;
-      boss.lastSeenPos.copy(state.player.pos);
-      boss.yaw = Math.atan2(state.player.pos.x - boss.pos.x, state.player.pos.z - boss.pos.z);
-      boss.meshParts.root.rotation.y = boss.yaw;
-      const escorts = ['rusher', 'rifleman', 'heavy'];
-      for (let i = 0; i < escorts.length; i++) {
+      const offsets = [[0, 0], [11, -9], [-11, 9], [10, 10]];
+      for (let b = 0; b < bossCount; b++) {
+        const ox = openSpot.x + offsets[b % offsets.length][0];
+        const oz = openSpot.z + offsets[b % offsets.length][1];
+        const bossRoute = [[ox, oz], [0, 0], [ox * 0.5, oz * 0.5]];
+        const boss = createEnemyEntity('boss', ox, oz, bossRoute, waveNum);
+        boss.bossOpenSpawn = Boolean(openSpot.open);
+        boss.state = ENEMY_STATE.CHASE;
+        boss.stateTimer = 6.0;
+        boss.lastSeenPos.copy(state.player.pos);
+        boss.yaw = Math.atan2(state.player.pos.x - boss.pos.x, state.player.pos.z - boss.pos.z);
+        boss.meshParts.root.rotation.y = boss.yaw;
+        applyEndlessBoost(boss);
+      }
+      const elitePool = ['shield', 'sniper', 'jetpack', 'heavy', 'rusher'];
+      const escortCount = isEndless ? Math.min(12, 6 + endlessTier) : (waveNum === 9 ? 4 : 3);
+      for (let i = 0; i < escortCount; i++) {
         const route = world.patrolRoutes[(i + 1) % world.patrolRoutes.length];
         const pt = route[0];
-        createEnemyEntity(escorts[i], pt[0], pt[1], route, waveNum);
+        const e = createEnemyEntity(elitePool[(i + waveNum) % elitePool.length], pt[0], pt[1], route, waveNum);
+        applyEndlessBoost(e);
       }
-      pushBanner(`⚠ 第 ${waveNum} 波 BOSS 战 // 泰坦机甲 + 3 护卫队 (${diff.label})`, true);
+      if (isEndless) {
+        pushBanner(`☠ 无尽第 ${waveNum} 波 // ${bossCount}x 泰坦 BOSS + ${escortCount} 狂暴精英 (强度 ${Math.round((1 + endlessTier * 0.3) * 100)}%)`, true);
+      } else {
+        pushBanner(`⚠ 第 ${waveNum} 关 BOSS 战 // ${bossCount}x 泰坦机甲 + ${escortCount} 精英护卫 (${diff.label})`, true);
+      }
       return;
     }
+
     const count = Math.min(4 + waveNum, world.patrolRoutes.length);
     for (let i = 0; i < count; i++) {
       const route = world.patrolRoutes[i % world.patrolRoutes.length];
@@ -11489,7 +11527,7 @@ async function bootstrap() {
       const archId = pickArchetypeForWave(waveNum, i, count);
       createEnemyEntity(archId, startPt[0], startPt[1], route, waveNum);
     }
-    pushBanner(`第 ${waveNum} 波敌军抵达 // WAVE ${String(waveNum).padStart(2, '0')} (${count} HOSTILES · ${diff.label})`);
+    pushBanner(`第 ${waveNum} 关敌军抵达 // STAGE ${String(waveNum).padStart(2, '0')} (${count} HOSTILES · ${diff.label})`);
   }
 
   function clearAirdrops() {
@@ -16623,11 +16661,9 @@ async function bootstrap() {
           return;
         }
         state.stats.wave += 1;
-        if (state.stats.wave <= CAMPAIGN_STAGES.length) {
-          loadStageWorld(CAMPAIGN_STAGES[state.stats.wave - 1]);
-        } else {
-          resetBarrels();
-        }
+        const stIdx = (state.stats.wave - 1) % CAMPAIGN_STAGES.length;
+        const stMeta = { ...CAMPAIGN_STAGES[stIdx], stage: state.stats.wave };
+        loadStageWorld(stMeta);
         spawnWave(state.stats.wave);
       }
     }

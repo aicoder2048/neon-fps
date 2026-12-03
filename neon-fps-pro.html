@@ -1854,7 +1854,7 @@
     <div class="modal-card perk-modal">
       <div class="badge">WAVE CLEARED // TACTICAL MODS</div>
       <h1>选择一项战地改装</h1>
-      <p>按 <span class="kbd">7</span> <span class="kbd">8</span> <span class="kbd">9</span> 或走入战术空投箱即可零中断装配改装。</p>
+      <p>按 <span class="kbd">F1</span> <span class="kbd">F2</span> <span class="kbd">F3</span> 或走入战术空投箱即可零中断装配改装。</p>
       <div id="perk-cards" class="perk-grid"></div>
     </div>
   </div>
@@ -11432,7 +11432,7 @@ async function bootstrap() {
       tagEl.className = 'airdrop-world-tag';
       tagEl.style.setProperty('--mod-accent', perk.accent);
       tagEl.style.display = 'none';
-      tagEl.innerHTML = `<div class="airdrop-world-title">[${idx + 7}] ${perk.icon} ${perk.name}</div><div class="airdrop-world-sub">${perk.shortDesc}</div>`;
+      tagEl.innerHTML = `<div class="airdrop-world-title">[F${idx + 1}] ${perk.icon} ${perk.name}</div><div class="airdrop-world-sub">${perk.shortDesc}</div>`;
       ui.worldOverlay.appendChild(tagEl);
       state.airdrops.push({
         choiceIndex: idx,
@@ -11450,7 +11450,7 @@ async function bootstrap() {
     });
 
     renderAirdropBar(choices);
-    pushBanner(`战术空投已落地 // 按 [7/8/9] 或拾取空投箱装配战地改装!`);
+    pushBanner(`战术空投已落地 // 按 [F1/F2/F3] 或拾取空投箱装配战地改装!`);
     return choices.map((c) => ({ id: c.id, name: c.name, desc: c.desc }));
   }
 
